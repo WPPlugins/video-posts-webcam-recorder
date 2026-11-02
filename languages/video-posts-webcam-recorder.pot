@@ -1,0 +1,386 @@
+# Copyright (C) 2026 VideoWhisper.com
+# This file is distributed under the GPLv2.
+msgid ""
+msgstr ""
+"Project-Id-Version: Webcam Microphone Screen Recorder - Media Capture 3.4.4\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/video-posts-webcam-recorder\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-11-02T15:06:30+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: video-posts-webcam-recorder\n"
+
+#. Plugin Name of the plugin
+#: videoposts.php:3
+msgid "Webcam Microphone Screen Recorder - Media Capture"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: videoposts.php:4
+msgid "https://consult.videowhisper.com"
+msgstr ""
+
+#. Description of the plugin
+#: videoposts.php:5
+msgid "<strong>Webcam Microphone Screen Recorder - Media Capture</strong> allows WordPress authors to record and insert video/audio recordings or webcam/screen shots in their posts. Integrates with Media Gallery and frontend plugins like VideoShareVOD, MicroPayments for advanced video management, access control including paid access and membership."
+msgstr ""
+
+#. Author of the plugin
+#: videoposts.php:9
+msgid "VideoWhisper.com"
+msgstr ""
+
+#. Author URI of the plugin
+#: videoposts.php:10
+msgid "https://videowhisper.com/"
+msgstr ""
+
+#: inc/browser-recorder.php:88
+msgid "No recorder item types are enabled in Recorder settings."
+msgstr ""
+
+#: inc/browser-recorder.php:154
+msgid "Add Webcam Recording"
+msgstr ""
+
+#: inc/browser-recorder.php:155
+msgid "Add Microphone Recording"
+msgstr ""
+
+#: inc/browser-recorder.php:156
+#: inc/browser-recorder.php:157
+msgid "Add Screen Recording"
+msgstr ""
+
+#: inc/browser-recorder.php:158
+msgid "Add Webcam Photo"
+msgstr ""
+
+#: inc/browser-recorder.php:159
+msgid "Add Screen Screenshot"
+msgstr ""
+
+#: inc/browser-recorder.php:161
+msgid "Add recording"
+msgstr ""
+
+#: inc/browser-recorder.php:178
+msgid "You are not allowed to record here."
+msgstr ""
+
+#: inc/browser-recorder.php:183
+#: inc/browser-recorder.php:268
+#: inc/h5videochat.php:511
+msgid "The recording session has expired. Reload the page and try again."
+msgstr ""
+
+#: inc/browser-recorder.php:189
+msgid "No valid recording was uploaded."
+msgstr ""
+
+#: inc/browser-recorder.php:192
+msgid "The uploaded file is too large."
+msgstr ""
+
+#: inc/browser-recorder.php:231
+msgid "The recording could not be added to WordPress."
+msgstr ""
+
+#: inc/browser-recorder.php:273
+msgid "The requested Media Library item was not found."
+msgstr ""
+
+#: inc/browser-recorder.php:278
+#: inc/options.php:192
+msgid "The Media Library item could not be removed."
+msgstr ""
+
+#: inc/browser-recorder.php:293
+msgid "Browser recording"
+msgstr ""
+
+#: inc/browser-recorder.php:325
+msgid "Browser-reported information is not available."
+msgstr ""
+
+#: inc/browser-recorder.php:339
+msgid "Please log in to record."
+msgstr ""
+
+#: inc/h5videochat.php:321
+msgid "Record"
+msgstr ""
+
+#: inc/h5videochat.php:322
+msgid "Send"
+msgstr ""
+
+#: inc/h5videochat.php:390
+msgid "Exit"
+msgstr ""
+
+#: inc/h5videochat.php:414
+msgid "Could not move the uploaded file."
+msgstr ""
+
+#: inc/h5videochat.php:450
+#: videoposts.php:155
+msgid "Invalid request."
+msgstr ""
+
+#: inc/h5videochat.php:644
+msgid "Could not create the uploads directory."
+msgstr ""
+
+#: inc/h5videochat.php:649
+msgid "Could not create the recording directory."
+msgstr ""
+
+#: inc/media-capture-admin.php:58
+#: inc/media-capture-admin.php:59
+#: inc/media-capture-admin.php:152
+msgid "Capture Media"
+msgstr ""
+
+#: inc/media-capture-admin.php:60
+msgid "Use captured media"
+msgstr ""
+
+#: inc/media-capture-admin.php:61
+msgid "Insert into post"
+msgstr ""
+
+#: inc/media-capture-admin.php:62
+msgid "Choose a format to capture"
+msgstr ""
+
+#: inc/media-capture-admin.php:63
+msgid "Media was captured. Select it below, then insert it into the content."
+msgstr ""
+
+#: inc/media-capture-admin.php:65
+msgid "Media capture feature is provided by the VideoWhisper"
+msgstr ""
+
+#: inc/media-capture-admin.php:66
+msgid "Webcam Microphone Screen Recorder"
+msgstr ""
+
+#: inc/media-capture-admin.php:68
+msgid "For assistance,"
+msgstr ""
+
+#: inc/media-capture-admin.php:69
+msgid "Contact developers"
+msgstr ""
+
+#: inc/media-capture-admin.php:197
+msgid "Webcam Video"
+msgstr ""
+
+#: inc/media-capture-admin.php:198
+msgid "Microphone Audio"
+msgstr ""
+
+#: inc/media-capture-admin.php:199
+#: inc/media-capture-admin.php:200
+msgid "Screen Capture"
+msgstr ""
+
+#: inc/media-capture-admin.php:201
+msgid "Webcam Photo"
+msgstr ""
+
+#: inc/media-capture-admin.php:202
+msgid "Screenshot"
+msgstr ""
+
+#: inc/options.php:52
+msgid "Add Plugins"
+msgstr ""
+
+#: inc/options.php:61
+msgid "Contact"
+msgstr ""
+
+#: inc/options.php:73
+msgid "Media Capture"
+msgstr ""
+
+#: inc/options.php:82
+#: inc/options.php:154
+#: inc/options.php:275
+#: inc/options.php:732
+msgid "New Capture"
+msgstr ""
+
+#: inc/options.php:91
+#: inc/options.php:170
+#: inc/options.php:733
+msgid "List"
+msgstr ""
+
+#: inc/options.php:100
+#: inc/options.php:141
+#: inc/options.php:169
+#: inc/options.php:276
+msgid "Settings"
+msgstr ""
+
+#: inc/options.php:109
+msgid "Streaming Hosting"
+msgstr ""
+
+#: inc/options.php:118
+msgid "Turnkey Plans"
+msgstr ""
+
+#: inc/options.php:155
+msgid "Choose the type of capture to create. Each accepted item is added to the WordPress Media Library."
+msgstr ""
+
+#: inc/options.php:166
+msgid "Use Settings to select the legacy HTML5 Videochat recorder only when its legacy configuration or workflow is required."
+msgstr ""
+
+#: inc/options.php:168
+#: inc/options.php:274
+msgid "Recorder:"
+msgstr ""
+
+#: inc/options.php:172
+msgid "Content integrations:"
+msgstr ""
+
+#: inc/options.php:173
+msgid "Media Gallery"
+msgstr ""
+
+#: inc/options.php:174
+#: inc/options.php:278
+#: inc/options.php:738
+msgid "Video Posts"
+msgstr ""
+
+#: inc/options.php:183
+msgid "You are not allowed to manage recorder media."
+msgstr ""
+
+#: inc/options.php:194
+msgid "Recorder media was removed from the Media Library."
+msgstr ""
+
+#: inc/options.php:213
+msgid "Media Capture List"
+msgstr ""
+
+#: inc/options.php:214
+msgid "Media accepted by the recorder. Each item is marked and stores browser-reported media information."
+msgstr ""
+
+#: inc/options.php:217
+msgid "Media"
+msgstr ""
+
+#: inc/options.php:217
+msgid "User"
+msgstr ""
+
+#: inc/options.php:217
+msgid "Age"
+msgstr ""
+
+#: inc/options.php:217
+msgid "Media information"
+msgstr ""
+
+#: inc/options.php:217
+msgid "Attached to"
+msgstr ""
+
+#: inc/options.php:217
+msgid "Actions"
+msgstr ""
+
+#: inc/options.php:243
+msgid "Open comment"
+msgstr ""
+
+#: inc/options.php:243
+msgid "Not attached"
+msgstr ""
+
+#: inc/options.php:246
+msgid "Open media"
+msgstr ""
+
+#: inc/options.php:247
+msgid "Open in Media Library"
+msgstr ""
+
+#: inc/options.php:250
+msgid "Remove"
+msgstr ""
+
+#: inc/options.php:256
+msgid "No recorder media has been added yet."
+msgstr ""
+
+#: inc/options.php:277
+#: inc/options.php:735
+msgid "Media Library"
+msgstr ""
+
+#: inc/options.php:317
+msgid "Unknown"
+msgstr ""
+
+#. translators: %s: human-readable elapsed time.
+#: inc/options.php:322
+#, php-format
+msgid "%s ago"
+msgstr ""
+
+#: inc/options.php:510
+msgid "Invalid nonce."
+msgstr ""
+
+#: inc/options.php:547
+msgid "Recorder settings saved."
+msgstr ""
+
+#: inc/options.php:574
+msgid "Save recorder application"
+msgstr ""
+
+#: inc/options.php:596
+msgid "Do not redirect"
+msgstr ""
+
+#: inc/options.php:613
+msgid "After a capture is accepted, redirect to this page. Select “Do not redirect” to keep the completion result in the recorder."
+msgstr ""
+
+#: inc/options.php:618
+msgid "Optional comma-separated WordPress admin page slugs that use the standard Media Library dialog. For example, enter create-course only when the dedicated VideoWhisper Video for Tutor LMS addon is not active. That addon owns Tutor Course Builder media capture automatically. Standard post and custom-post-type editors are always supported."
+msgstr ""
+
+#: inc/options.php:622
+msgid "Optional comma-separated query parameters that identify the edited content, for example: post,post_id,course_id. When a valid editable post ID is present, captures are attached to it."
+msgstr ""
+
+#: inc/options.php:688
+msgid "Uploads Path"
+msgstr ""
+
+#: inc/options.php:731
+msgid "Quick links:"
+msgstr ""
+
+#: videoposts.php:54
+msgid "You do not have permissions to share videos!"
+msgstr ""

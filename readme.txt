@@ -1,89 +1,132 @@
-=== Video Posts Webcam Recorder ===
-Contributors: videowhisper, VideoWhisper.com
+=== Webcam Microphone Screen Recorder - Media Capture ===
+Contributors: videowhisper
 Author: VideoWhisper.com
 Author URI: https://videowhisper.com
-Plugin Name: VideoWhisper Video Posts Webcam Recorder
-Plugin URI: https://videowhisper.com/?p=WordPress+Video+Recorder
-Donate link: https://videowhisper.com/?p=Invest
-Tags: video, recorder, html5, webcam, microphone, flash, wowza, plugin, media, av, clip, recorder, recording, webcam, cam, post, posts, WYSIWYG, editor, share, insert, camera, VideoShareVOD, VideoWhisper, shortcode, reaction
-Requires at least: 2.7
-Tested up to: 5.8
-Stable tag: 3.3.1
+Plugin Name: Webcam Microphone Screen Recorder - Media Capture
+Plugin URI: https://demo.videowhisper.com/webcam-microphone-screen-recorder/
+Donate link: https://site2stream.com/video/
+License: GPLv2
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Tags: screen recorder, video recorder, audio recorder, record video, media capture
+Requires at least: 6.9
+Requires PHP: 8.2
+Tested up to: 7.1
+Stable tag: trunk
 
-The Video Posts Webcam Recorder allows the WordPress administrators and authors to record and insert videos in their posts.
+Record webcam, microphone, and screen capture in WordPress; save media to the Media Library and optionally publish on Video Share VOD.
 
 == Description ==
 
-= NEW: HTML5 Web Recorder = 
-* Can be accessed from backend or deployed with a shortcode to record video / audio.
-* Recordings can be sent to server (configurable uploads folder) or saved locally by user for later upload.
-* Integrates with Media Library to make recordings available to insert in posts.
-* Integrates VideoShareVOD to automatically publish the video recordings as custom video posts on frontend.
-* 100% HTML5 browser based: Does not require a live streaming server or Flash.
+For guest visitors, this plugin sets an essential HttpOnly browser-session cookie on frontend visits to protect recording sessions. Guest recording requires cookies, and recording pages should not be served from a shared cache.
 
-How to Use HTML5 Recorder
-Allow access to webcam and microphone when prompted by browser, to enable recording. Select Video/Audio mode (preconfigurable from settings), use Start/Stop buttons to record. Then you can playback preview, download recording or sent to server, or discard and retry. 
-Recorder can save video/audio recordings in format supported by browsers (mp4/mp3 in Safari, webm in most other HTML5 browsers). Videos can be converted with Video Share VOD if integration is enabled. Access this page again (reload) to restart web recording application.
+Create video, audio, screen recordings, photos and screenshots directly in WordPress. Authors and administrators can preview, record, review and upload browser-captured media to the Media Library, then use it in posts or publish video through Video Share VOD.
 
-Old Flash based recorder and legacy settings are still available.
+= Benefits = 
+* Webcam, Microphone and Screen Capture: Record webcam video, microphone audio, screen capture with microphone, photos and screenshots in the browser.
+* Preview and Review Workflow: Confirm permissions, preview the selected source, record, pause or resume, then review, discard, retry or accept the result.
+* Device Switching: Switch between available cameras and microphones before recording.
+* WordPress Media Library: Accepted media becomes an attachment with available browser metadata such as duration, codecs, resolution and frame rate.
+* Editor Capture: The classic editor adds a Capture Media camera button and the Media Library adds a Capture Media launcher. Both open a Capture Media tab alongside Upload Files and Media Library, so accepted media can be selected and inserted normally.
+* Video Post Publishing: Optionally publish accepted video and screen recordings through Video Share VOD.
+* Flexible Embedding: Use the selected-app shortcode in admin workflows, posts, forms, paid-content and reaction-recording integrations.
+* Modern Browser Capture: Uses standard browser media APIs without requiring a streaming server or additional end-user software.
 
-Video Posts: The Video Posts Webcam Recorder allows the WordPress administrators and authors to record and insert videos in their posts by adding an insert recording button to WYSIWYG editor.
-Recording can be done with the insert tool when editing posts or with the "videowhisper_recorder" shortcode that displays the interface to record video (uses permissions from VideoShareVOD if enabled).
+= Browser Recorder = 
+* Available from the WordPress dashboard and with a shortcode in posts, pages and custom workflows.
+* Captures webcam video, microphone audio, screen recording, photo and screenshot media types.
+* Presents device availability, permission guidance and a clear review step before a recording is accepted.
+* Uploads accepted media to WordPress and makes it available in the Media Library.
+* Integrates with [Video Share VOD](https://wordpress.org/plugins/video-share-vod/  "Video Share / Video On Demand") to publish captured video as custom video posts.
+* Integrates with [MicroPayments - Paid Membership, Content, Subscriptions](https://wordpress.org/plugins/paid-membership/ "MicroPayments - Paid Membership, Content, Subscriptions") for recording workflows.
+* Uses browser-based media capture and works with current supported browsers.
 
-Video Site: Plugin integrates with the [Video Share VOD](http://wordpress.org/plugins/video-share-vod/  "Video Share / Video On Demand") WordPress plugin for advanced video management, multiple customizable conversions, multiple players, delivery methods and settings (recommended). 
-VideoShareVOD includes a HTML5 video uploader for recording from iOS/Android devices.
-Can also be used to sell videos, in combination with [Paid Membership and Content](https://wordpress.org/plugins/paid-membership/  "Paid Membership and Content Subscriptions by Tokens/Credits").
-Stand alone VSV videos can be recorded with [videowhisper_recorder category="category-name"] shortcode.
+= How to Use the Recorder = 
+Choose the enabled capture type in Settings or shortcode attributes. Allow the requested camera, microphone or screen permission, check the preview and start recording. Review the result, then accept it to save it to WordPress or discard it and try again. The browser supplies a compatible media format, and Video Share VOD can process accepted video when its integration is enabled.
 
-= Live Reaction Webcam Recorder =
-Plugin supports recording during external video playback. 
-Supports Youtube / Vimeo video synchronised reaction recordings (start recording at same time with a video and record during playback:   
-[videowhisper_recorder youtube_sync="video-id" category="category-name"]
-[videowhisper_recorder vimeo_sync="video-id" category="category-name"]
+= WordPress Editor and Media Library Integration =
 
-This reaction video recorder solution is great for video interviews, questionnaires, karaoke, recording live reaction, time limit tests.
+When Media Library integration is enabled, users with permission to upload files can capture and use media without leaving the WordPress workflow:
 
+* Classic editor: **Capture Media** appears beside **Add Media**. It opens the standard WordPress media dialog directly on the **Capture Media** tab.
+* Add Media dialog: **Capture Media** is available alongside **Upload Files** and **Media Library**. Choose any enabled capture format, accept the result, then use WordPress's normal insert control.
+* Block editor: **Capture Media** is available from the editor menu. After choosing the captured attachment, it inserts an Image, Audio, Video or File block as appropriate.
+* Media Library: **Capture Media** appears beside Add New. After accepting a capture, the new attachment is selected in the dialog; choose **Use captured media** to open it in the library.
+* Post association: Captures made while editing an existing post or page are attached to that content when the user has permission to edit it.
 
-= Special Requirements =
-This plugin has requirements beyond regular WordPress hosting specifications: a RTMP host is needed for persistent connections to manage live interactions and streaming (Wowza recommended). More details about this, including solutions are provided on the Installation section pages. 
+The Capture Media tab only displays the formats enabled in Settings > Integrations: Webcam Video, Microphone Audio, Screen Capture, Webcam Photo and Screenshot. It also includes links to the plugin information and VideoWhisper developer assistance.
 
-= Home Page =
-Find more details about the Video Recorder application and WordPress integrations on [Video Recorder Posts Comments](https://videowhisper.com/?p=WordPress+Video+Recorder+Posts+Comments  "Video Recorder Posts Comments") home page.
+= Additional Editor Integrations =
 
-== Installation ==
-* See latest version instructions on plugin homepage: https://videowhisper.com/?p=WordPress+Video+Recorder+Posts+Comments
-* Before installing this make sure all hosting requirements are met for video recording and conversions: https://videowhisper.com/?p=Requirements
-* Install the RTMP application using these instructions: https://videowhisper.com/?p=RTMP+Applications
-* Copy this plugin folder to your wordpress installation in your plugins folder or install it automatically from repository from your backend.
-* Enable the plugin from Wordpress admin area and fill the "Settings", including RTMP address there.
+All standard WordPress post and custom-post-type edit screens use the same Media Library integration automatically. Some plugins instead provide their own admin route and JavaScript editor. These can opt in from Settings > Integrations > Editor integration without a plugin-specific code integration.
+
+Tutor LMS Course Builder at `admin.php?page=create-course` is an exception when the dedicated **VideoWhisper Video for Tutor LMS** addon is active: that addon owns the media frames and capture shortcuts automatically, so this generic integration yields to it. If the addon is not active, the generic opt-in remains available:
+
+1. Enter the plugin page slug in **Additional admin editor pages**. For Tutor LMS without the dedicated addon, enter `create-course`.
+2. Set **Content ID URL parameters** to the query parameter used by that editor. The default includes `post`, `post_id` and `course_id`, which covers Tutor LMS course editing.
+3. The configured page must use WordPress's standard `wp.media()` dialog. Its existing media controls will then also show the Capture Media tab and receive the captured attachment through the normal selection flow.
+
+For frontend content, use `[videowhisper_recorder]` on the intended page or form. This is an explicit frontend opt-in and continues to respect the recorder access settings; the plugin does not inject capture controls into arbitrary public pages.
+
+= App choice and integrations =
+
+Use `[videowhisper_recorder]` for the selected recorder app. The bundled browser recorder uses a local WordPress REST upload and creates a Media Library attachment. It is suitable for video-post and VOD source capture and exposes the `videowhisper-recorder:saved` browser event after a successful upload for custom post, paid-content and reaction-recording adapters. Its event result includes `metadata.attachmentId`, `metadata.attachment` (ID, title, MIME type and URL), and `metadata.mediaLibraryUrl` when an attachment was created. The `[videowhisper_html5recorder]` shortcode remains available for existing HTML5 Videochat workflows.
+
+With the browser recorder selected, enable Video, Audio, Screen Capture, Photo and Screenshot buttons from Settings > Integrations. Use `mode="audio"`, `mode="screen"`, `mode="photo"` or `mode="screenshot"` to show one enabled type, `modes="video,audio"` for a subset, and `direct_preview="1"` to skip the introductory Continue screen.
+
+The recorder adapts its camera presentation to landscape or portrait use, supports available camera and microphone switching, and provides a review step before upload.
+
+Settings adapt to the selected recorder application. Select **HTML5 Videochat recorder (legacy)** when an existing Videochat workflow requires it.
+
+= Recommended Hosting =
+Although recording does not involve special hosting requirements (except ability to upload the HTML5 recorded files), processing the videos server side with VideoShareVOD or similar plugins requires FFmpeg. 
+[VideoShareVOD FFmpeg Hosting](https://videosharevod.com/hosting/  "VideoShareVOD FFmpeg Hosting") 
+
+= Technical Clarifications / Support =
+* [Official Webcam Microphone Screen Recorder Demo](https://demo.videowhisper.com/webcam-microphone-screen-recorder/)
+* [Contact VideoWhisper](https://consult.videowhisper.com/?department=Setup)
+
+Note: Previous Flash recorder and functionality was removed as no longer supported by most browsers. Only HTML5 application and implemented features are supported.
 
 == Screenshots ==
-1. HTML5 recorder : video recording
-2. HTML5 recorder : audio recording
-3. Legacy Record Button (when writing a post)
-4. Legacy Recorder Application
+1. Browser recorder: webcam video capture controls
+2. HTML5 Videochat recorder: video recording
+3. HTML5 Videochat recorder: audio recording
 
-== Desktop Sharing / Screen Broadcasting ==
-If your users want to broadcast their screen (when playing a game, using a program, tutoring various computer skills) they can do that easily just by using a screen sharing driver that simulates a webcam from desktop contents. 
-Read more about [Screen Sharing with Webcam Publishing Solutions](https://videochat-scripts.com/screen-sharing-with-flash-video-chat-software/  "Screen Sharing with Webcam Publishing Solutions") .
+== Frequently Asked Questions ==
+= Where do I report security bugs found in this plugin? =
 
-== Documentation ==
-* Plugin Homepage : https://videowhisper.com/?p=WordPress+Video+Recorder+Posts+Comments
-* Application Homepage : https://videowhisper.com/?p=Video+Recorder
-* Support Page: https://videowhisper.com/tickets_submit.php
+Please report security bugs found in the source code of the undefined plugin through the [Patchstack Vulnerability Disclosure  Program](https://patchstack.com/database/vdp/5aa606db-3fe8-41b6-9ade-ce2cc9e1398e). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
 
-== Demos ==
-[Live Reaction Webcam Recorder](https://videochat-scripts.com/live-reaction-webcam-recorder/  "Live Reaction Webcam Recorder")
-[WP Webcam Video Recorder](https://videochat-scripts.com/record/  "WP Webcam Video Recorder")
-
-== Extra ==
-More information, the latest updates, other plugins and non-WordPress editions can be found at https://videowhisper.com/ .
 
 == Changelog ==
+
+= 3.4.4 =
+* Security: bind guest browser-recorder uploads and ownership checks to an HttpOnly browser-session cookie and prevent shared caching of recorder pages. Existing guest recording sessions must reload.
+* Platform: requires WordPress 6.9 or newer and PHP 8.2 or newer.
+
+= 3.4.2 =
+* Added Capture Media integration for the classic editor, block editor and Media Library, including standard attachment selection and insertion.
+* Added successful-upload attachment metadata for JavaScript integrations.
+* Added opt-in support for plugin-owned admin editors that use the WordPress Media Library dialog.
+
+= 3.4.1 =
+* Moved bundled assets to `recorder`, without development source maps.
+* Restored shared Media Library and Video Share VOD settings for the browser and legacy apps.
+* Fixed the selected-app shortcode callback on current WordPress/PHP.
+
+= 3.4.0 =
+* Added bundled Webcam, Microphone & Screen Recorder as the default selected app.
+* Added local WordPress REST upload, attachment metadata and browser recorder integration guidance.
+* Kept HTML5 Videochat selectable as a legacy app with its legacy-only settings.
+
+= 3.3.17 =
+* Moved screenshots to SVN assets and updated WordPress.org support metadata.
 
 = 3.3 = 
 * Cleaned up legacy features
 * Code improvements
+* PHP8 support
+* Screen recording
 
 = 3.2 =
 * Integrates Media Library to add the recordings

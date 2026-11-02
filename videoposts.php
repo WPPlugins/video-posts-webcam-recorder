@@ -1,19 +1,30 @@
 <?php
 /*
-Plugin Name: Video Audio Webcam Recorder HTML5
-Plugin URI: https://videowhisper.com/?p=WordPress+Video+Recorder+Posts+Comments
-Description: <strong>Video Audio Webcam Recorder HTML5</strong> allows WordPress authors to record and insert video/audio in their posts. Integrates with Media Gallery and frontend plugins like VideoShareVOD, MicroPayments for advanced video management, access control including paid access and membership.
-Version: 3.3.1
+Plugin Name: Webcam Microphone Screen Recorder - Media Capture
+Plugin URI: https://consult.videowhisper.com
+Description: <strong>Webcam Microphone Screen Recorder - Media Capture</strong> allows WordPress authors to record and insert video/audio recordings or webcam/screen shots in their posts. Integrates with Media Gallery and frontend plugins like VideoShareVOD, MicroPayments for advanced video management, access control including paid access and membership.
+Version: 3.4.4
+Requires PHP: 8.2
+Requires at least: 6.9
 Author: VideoWhisper.com
 Author URI: https://videowhisper.com/
-Contributors: videowhisper, VideoWhisper.com
+Contributors: videowhisper
+Text Domain: video-posts-webcam-recorder
+Domain Path: /languages/
+License: GPLv2
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 require_once plugin_dir_path( __FILE__ ) . '/inc/options.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/h5videochat.php';
+require_once plugin_dir_path( __FILE__ ) . '/inc/browser-recorder.php';
+require_once plugin_dir_path( __FILE__ ) . '/inc/media-capture-admin.php';
 
 use VideoWhisper\Recorder;
-
 
 
 if ( ! class_exists( 'VWvideoPosts' ) ) {
@@ -22,6 +33,8 @@ if ( ! class_exists( 'VWvideoPosts' ) ) {
 
 		use VideoWhisper\Recorder\Options;
 		use VideoWhisper\Recorder\H5Videochat;
+		use VideoWhisper\Recorder\BrowserRecorder;
+		use VideoWhisper\Recorder\MediaCaptureAdmin;
 
 		public function __construct() {         }
 
@@ -32,29 +45,18 @@ if ( ! class_exists( 'VWvideoPosts' ) ) {
 		}
 
 
-
-		function wpse_hold_global_post_number( $post_id, $post ) {
-			global $post_ID;
-			if ( $post_ID ) {
-				$post_id = $post_ID;
-			}
-			$recCookie = sanitize_text_field( $_COOKIE['recIdCookie'] );
-
-			global $wpdb;
-			$table_name = $wpdb->prefix . 'vw_videorecordings';
-			$sql        = "UPDATE $table_name SET postId = '$post_id' WHERE id = '$recCookie' AND postId = '0'";
-			$wpdb->query( $sql );
-		}
-
-
-		function shortcode_recorder( $atts ) {
-			$options = get_option( 'VWvideoRecorderOptions' );
+		static function shortcode_recorder( $atts ) {
+			$options = self::getOptions();
 
 			if ( class_exists( 'VWvideoShare' ) ) {
 				$optionsVSV = get_option( 'VWvideoShareOptions' );
 				if ( ! VWvideoShare::hasPriviledge( $optionsVSV['shareList'] ) ) {
-					return __( 'You do not have permissions to share videos!', 'videosharevod' );
+					return __( 'You do not have permissions to share videos!', 'video-posts-webcam-recorder' );
 				}
+			}
+
+			if ( 'html5videochat' !== ( $options['recorderApp'] ?? 'browser' ) ) {
+				return self::browser_recorder_shortcode( $atts );
 			}
 
 			if ( $options['replaceFlash'] ) {
@@ -105,68 +107,32 @@ if ( ! class_exists( 'VWvideoPosts' ) ) {
 
 			$poweredby = '<div style=\'display: ' . esc_attr( $state ) . ';\'><i><small>Powered by <a href=\'http://www.videowhisper.com\'  target=\'_blank\'>VideoWhisper</a>,<a href=\'http://www.videowhisper.com/?p=WordPress+Video+Recorder+Posts+Comments\'  target=\'_blank\'>Video Recorder</a>.</small></i></div>';
 
-			$htmlCode .= $poweredby;
+			$htmlCode = $poweredby;
 
 			return $htmlCode;
 		}
 
 
-
-		function varSave( $path, $var ) {
-			file_put_contents( $path, serialize( $var ) );
-		}
-
-
-		function varLoad( $path ) {
-			if ( ! file_exists( $path ) ) {
-				return false;
+		static function ajax_query_attachments_args( $args ) {
+			if ( ! check_ajax_referer( 'query-attachments', 'nonce', false ) ) {
+				return $args;
 			}
 
-			return unserialize( file_get_contents( $path ) );
-		}
-
-
-		function media_view_settings( $settings ) {
-			$settings['tabs'] = array( 'recorder' => __( 'Recorder', 'textdomain' ) );
-			return $settings;
-		}
-
-		// Call the new tab with wp_iframe.
-		function media_view_recorder() {
-			wp_iframe( array( 'VWvideoPosts', 'recorder_form' ) );
-		}
-
-		// the tab content
-		function recorder_form() {
-			echo media_upload_header(); // This function is used for print media uploader headers etc.
-			echo '<p>Recorder HTML content goes here.</p>';
-		}
-
-		// add Add videos filter in Media Library
-		function admin_enqueue_scripts() {
-			wp_enqueue_script( 'vws-media-js', plugin_dir_url( __FILE__ ) . '/media.js', array( 'jquery' ), '', true );
-		}
-
-		function ajax_query_attachments_args( $args ) {
-
-			if ( isset( $_POST['query']['videos'] ) ) {
-
+			$videos = isset( $_POST['query']['videos'] ) ? sanitize_text_field( wp_unslash( $_POST['query']['videos'] ) ) : '';
+			if ( '' !== $videos ) {
 				$args['post_mime_type'] = array( 'video/webm', 'video/mp4', 'video/x-m4v', 'video/mpeg', 'video/quicktime' );
-
-				unset( $_POST['query']['videos'] );
 			}
+
 			return $args;
 		}
 
+
 		function plugins_loaded() {
-			add_action( 'admin_enqueue_scripts', array( 'VWvideoPosts', 'admin_enqueue_scripts' ) );
+			add_action( 'rest_api_init', array( 'VWvideoPosts', 'register_browser_recorder_routes' ) );
+			add_action( 'init', array( 'VWvideoPosts', 'browser_recorder_guest_cookie_init' ), 1 );
 			add_filter( 'ajax_query_attachments_args', array( 'VWvideoPosts', 'ajax_query_attachments_args' ), 99 );
-
-			// add a new recorder  tab
-			// add_filter('media_view_settings', array( 'VWvideoPosts', 'media_view_settings') );
-
-			// call the new tab with wp_iframe
-			add_action( 'media_upload_recorder', array( 'VWvideoPosts', 'media_upload_recorder' ) );
+			add_action( 'admin_enqueue_scripts', array( 'VWvideoPosts', 'media_capture_admin_enqueue' ) );
+			add_action( 'media_buttons', array( 'VWvideoPosts', 'media_capture_editor_button' ), 20 );
 
 			add_shortcode( 'videowhisper_html5recorder', array( 'VWvideoPosts', 'videowhisper_html5recorder' ) );
 
@@ -176,57 +142,24 @@ if ( ! class_exists( 'VWvideoPosts' ) ) {
 
 			$plugin = plugin_basename( __FILE__ );
 			add_filter( "plugin_action_links_$plugin", array( 'VWvideoPosts', 'settings_link' ) );
-			add_filter( "plugin_action_links_$plugin", array( 'VWvideoPosts', 'recordings_link' ) );
 
 			add_shortcode( 'videowhisper_recorder', array( 'VWvideoPosts', 'shortcode_recorder' ) );
-
-			add_action( 'save_post', array( 'VWvideoPosts', 'wpse_hold_global_post_number' ), null, 2 );
 			
-			// check db
-			$vw_recorder_version = '1.2';
-
-			global $wpdb;
-			$table_name = $wpdb->prefix . 'vw_videorecordings';
-
-			$installed_ver = get_option( 'vw_recorder_version' );
-
-			if ( $installed_ver != $vw_recorder_version ) {
-				$wpdb->flush();
-
-				$sql = "DROP TABLE IF EXISTS `$table_name`;
-		CREATE TABLE `$table_name` (
-		  `id` int(11) NOT NULL auto_increment,
-		  `userId` int(12)  NOT NULL,
-		  `postId` int(12)  NOT NULL,
-		  `streamname` varchar(64) NOT NULL,
-		  `time` int(12)  NOT NULL,
-		  PRIMARY KEY  (`id`)
-		) ENGINE=MyISAM DEFAULT CHARSET=latin1 COMMENT='Video Whisper: Recordings - 2009@videowhisper.com' AUTO_INCREMENT=1;";
-
-				require_once ABSPATH . 'wp-admin/includes/upgrade.php';
-				dbDelta( $sql );
-
-				if ( ! $installed_ver ) {
-					add_option( 'vw_recorder_version', $vw_recorder_version );
-				} else {
-					update_option( 'vw_recorder_version', $vw_recorder_version );
-				}
-
-				$wpdb->flush();
-			}
-
 			add_action( 'wp_ajax_vpwr_recorder', array( 'VWvideoPosts', 'vpwr_recorder' ) );
 			add_action( 'wp_ajax_nopriv_vpwr_recorder', array( 'VWvideoPosts', 'vpwr_recorder' ) );
 
 		}
 
-
 		function vpwr_recorder() {
-			$youtube_sync = sanitize_text_field( $_GET['youtube_sync'] );
-			$vimeo_sync   = sanitize_text_field( $_GET['vimeo_sync'] );
+			if ( ! check_ajax_referer( 'vpwr_recorder', '_wpnonce', false ) ) {
+				wp_send_json_error( array( 'message' => __( 'Invalid request.', 'video-posts-webcam-recorder' ) ), 403 );
+			}
 
-			$name     = sanitize_text_field( $_GET['name'] );
-			$category = sanitize_file_name( $_GET['category'] );
+			$youtube_sync = isset( $_GET['youtube_sync'] ) ? sanitize_text_field( wp_unslash( $_GET['youtube_sync'] ) ) : '';
+			$vimeo_sync   = isset( $_GET['vimeo_sync'] ) ? sanitize_text_field( wp_unslash( $_GET['vimeo_sync'] ) ) : '';
+
+			$name     = isset( $_GET['name'] ) ? sanitize_text_field( wp_unslash( $_GET['name'] ) ) : '';
+			$category = isset( $_GET['category'] ) ? sanitize_file_name( wp_unslash( $_GET['category'] ) ) : '';
 
 			ob_clean();
 			echo do_shortcode( '[videowhisper_recorder youtube_sync="' . esc_attr( $youtube_sync ) . '" vimeo_sync="' . esc_attr( $vimeo_sync ) . '" default_name="' . esc_attr( $name ) . '" category="' . esc_attr( $category ) . '"]' );
@@ -241,14 +174,13 @@ if ( ! class_exists( 'VWvideoPosts' ) ) {
 }
 // instantiate
 if ( class_exists( 'VWvideoPosts' ) ) {
-	$videoPosts = new VWvideoPosts();
+	$vw_video_posts = new VWvideoPosts();
 }
 
 // Actions and Filters
-if ( isset( $videoPosts ) ) {
-	add_action( 'plugins_loaded', array( &$videoPosts, 'plugins_loaded' ) );
-	add_action( 'admin_menu', array( &$videoPosts, 'admin_menu' ) );
-	add_action( 'admin_bar_menu', array( &$videoPosts, 'admin_bar_menu' ), 90 );
+if ( isset( $vw_video_posts ) ) {
+	add_action( 'plugins_loaded', array( $vw_video_posts, 'plugins_loaded' ) );
+	add_action( 'admin_menu', array( $vw_video_posts, 'admin_menu' ) );
+	add_action( 'admin_bar_menu', array( $vw_video_posts, 'admin_bar_menu' ), 90 );
 
 }
-

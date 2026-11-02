@@ -7,7 +7,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 trait H5Videochat {
 
-
 	static function inList( $keys, $data ) {
 		if ( ! $keys ) {
 			return 0;
@@ -44,12 +43,14 @@ trait H5Videochat {
 	static function enqueueUI() {
 		wp_enqueue_script( 'jquery' );
 
-		wp_enqueue_style( 'fomantic-ui', dirname( plugin_dir_url( __FILE__ ) ) . '/scripts/semantic/semantic.min.css' );
-		wp_enqueue_script( 'fomantic-ui', dirname( plugin_dir_url( __FILE__ ) ) . '/scripts/semantic/semantic.min.js', array( 'jquery' ) );
+		$base_url  = dirname( plugin_dir_url( __FILE__ ) );
+		$base_path = dirname( __DIR__ );
+		wp_enqueue_style( 'fomantic-ui', $base_url . '/scripts/semantic/semantic.min.css', array(), (string) filemtime( $base_path . '/scripts/semantic/semantic.min.css' ) );
+		wp_enqueue_script( 'fomantic-ui', $base_url . '/scripts/semantic/semantic.min.js', array( 'jquery' ), (string) filemtime( $base_path . '/scripts/semantic/semantic.min.js' ), true );
 	}
 
 
-	function videowhisper_recorder_inline( $atts ) {
+	static function videowhisper_recorder_inline( $atts ) {
 
 			$atts = shortcode_atts(
 				array(
@@ -61,7 +62,7 @@ trait H5Videochat {
 
 	}
 
-	function videowhisper_html5recorder( $atts ) {
+	static function videowhisper_html5recorder( $atts ) {
 
 			$atts = shortcode_atts(
 				array(
@@ -71,13 +72,16 @@ trait H5Videochat {
 				'videowhisper_html5recorder'
 			);
 
-				$exitURL = sanitize_url( $atts['exiturl'] );
+		$exitURL = sanitize_url( $atts['exiturl'] );
 
 		self::enqueueUI();
 
 		$options = self::getOptions();
+		$exitURL = self::recorder_exit_url( $options, $exitURL );
 
 		$current_user = wp_get_current_user();
+		$userID = 0;
+		$userkeys = array();
 
 		if ( $current_user->exists() ) {
 			if ( $current_user->user_nicename ) {
@@ -87,10 +91,10 @@ trait H5Videochat {
 			}
 		}
 
-		$username = sanitize_file_name( $username );
+		$username = sanitize_file_name( $username ?? '' );
 
 		// access keys
-		if ( $current_user ) {
+		if ( $current_user->exists() ) {
 			$userkeys   = $current_user->roles;
 			$userkeys[] = $current_user->user_login;
 			$userkeys[] = $current_user->ID;
@@ -107,7 +111,7 @@ trait H5Videochat {
 
 				if ( ! $username ) {
 					$timeZone = get_option( 'gmt_offset' ) * 3600;
-					$username = 'VW-' . str_replace( '.', '_', self::get_ip_address ) . '-' . date( 'd_m_Y-H_i', time() + $timeZone );
+					$username = 'VW-' . str_replace( '.', '_', self::get_ip_address() ) . '-' . gmdate( 'd_m_Y-H_i', time() + $timeZone );
 				}
 				break;
 
@@ -119,7 +123,7 @@ trait H5Videochat {
 				}
 				break;
 
-			case 'list';
+		case 'list':
 				if ( $username ) {
 					if ( self::inList( $userkeys, $options['recordList'] ) ) {
 						$loggedin = 1;
@@ -136,17 +140,54 @@ trait H5Videochat {
 			return '<div class="ui segment red">' . $msg . '</div>';
 		}
 
-		$ajaxurl   = admin_url() . 'admin-ajax.php?action=vw_rec_app';
-		$dataCode .= "window.VideoWhisper = {userID: $userID, sessionID: 1, sessionKey: '$sessionKey', roomID: 1, performer: 1, userName: '$username', exitURL: '$exitURL', roomName: '$username', serverURL: '$ajaxurl' $wlJS $pJS}";
+		$sessionKey = 'VideoWhisper';
+		$instanceToken = uniqid( 'vwPostsRecorder_', false );
+		$configName = 'VideoWhisperPostsRecorder_' . $instanceToken;
+		$appContainerId = 'vwPostsRecorderAppContainer_' . $instanceToken;
+		$appRootId = 'vwPostsRecorderVideochat_' . $instanceToken;
+		$instanceId = 'vw-posts-recorder-' . $instanceToken;
+		
+		$ajaxurl = self::recorder_ajax_url();
+		$dataCode = sprintf(
+			'window.%1$s = %2$s;' . "\n" .
+			'window.VideoWhisperInstances = window.VideoWhisperInstances || [];' . "\n" .
+			'window.VideoWhisperInstances.push(%3$s);' . "\n" .
+			'if (window.VideoWhisperMountAll) window.VideoWhisperMountAll();',
+			esc_js( $configName ),
+			wp_json_encode(
+				array(
+					'userID'     => (int) $userID,
+					'sessionID'  => 1,
+					'sessionKey' => $sessionKey,
+					'roomID'     => 1,
+					'performer'  => 1,
+					'userName'   => $username,
+					'exitURL'    => $exitURL,
+					'roomName'   => $username,
+					'serverURL'  => $ajaxurl,
+					'checkWait'  => ! empty( $options['whitelabel'] ),
+					'whitelabel' => ! empty( $options['whitelabel'] ),
+				)
+			),
+			wp_json_encode(
+				array(
+					'instanceId' => $instanceId,
+					'rootId'     => $appRootId,
+					'configName' => $configName,
+				)
+			)
+		);
 
 		//
 		// wp_enqueue_style( 'semantic-app', '//cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css');
-		wp_enqueue_script( 'fomantic-ui', dirname( plugin_dir_url( __FILE__ ) ) . '/scripts/semantic/semantic.min.js', array( 'jquery' ) );
+		wp_enqueue_script( 'fomantic-ui', dirname( plugin_dir_url( __FILE__ ) ) . '/scripts/semantic/semantic.min.js', array( 'jquery' ), (string) filemtime( dirname( __DIR__ ) . '/scripts/semantic/semantic.min.js' ), true );
+
+		$k = 0;
 
 		$CSSfiles = scandir( dirname( dirname( __FILE__ ) ) . '/static/css/' );
 		foreach ( $CSSfiles as $filename ) {
 			if ( strpos( $filename, '.css' ) && ! strpos( $filename, '.css.map' ) ) {
-				wp_enqueue_style( 'vw-cams-app' . ++$k, dirname( plugin_dir_url( __FILE__ ) ) . '/static/css/' . $filename );
+				wp_enqueue_style( 'vw-posts-recorder-app' . ++$k, dirname( plugin_dir_url( __FILE__ ) ) . '/static/css/' . $filename, array(), (string) filemtime( dirname( __DIR__ ) . '/static/css/' . $filename ) );
 			}
 		}
 
@@ -155,7 +196,7 @@ trait H5Videochat {
 		$JSfiles       = scandir( dirname( dirname( __FILE__ ) ) . '/static/js/' );
 		foreach ( $JSfiles as $filename ) {
 			if ( strpos( $filename, '.js' ) && ! strpos( $filename, '.js.map' ) ) {
-				wp_enqueue_script( 'vw-cams-app' . ++$k, dirname( plugin_dir_url( __FILE__ ) ) . '/static/js/' . $filename, array(), '', true );
+				wp_enqueue_script( 'vw-posts-recorder-app' . ++$k, dirname( plugin_dir_url( __FILE__ ) ) . '/static/js/' . $filename, array(), (string) filemtime( dirname( __DIR__ ) . '/static/js/' . $filename ), true );
 
 				if ( ! strstr( $filename, 'LICENSE.txt' ) ) {
 					if ( substr( $filename, 0, 5 ) == 'main.' ) {
@@ -170,8 +211,9 @@ trait H5Videochat {
 			}
 		}
 
+		$warningHtml = '';
 		if ( $countMain > 1 || $countRuntime > 1 ) {
-			$htmlCode .= '<div class="ui segment red">Warning: Possible duplicate JS files in application folder! Only latest versions should be deployed.</div>';
+			$warningHtml = '<div class="ui segment red">Warning: Possible duplicate JS files in application folder! Only latest versions should be deployed.</div>';
 		}
 
 		/*
@@ -180,38 +222,17 @@ trait H5Videochat {
 				$htmlCode .='<div id="videowhisperHeader" class="ui ' . $options['interfaceClass'] .' segment header attached">' . $title . '</div>';
 			*/
 
-		$cssCode .= html_entity_decode( stripslashes( $options['appCSS'] ) );
+		$cssCode = html_entity_decode( stripslashes( $options['appCSS'] ) );
 
-		$htmlCode .= <<<HTMLCODE
-<!--VideoWhisper.com - HTML5 Videochat web app - uid:$userID p:$isPerformer r:$room postID:$postID s:$sessionID-->
-<noscript>You need to enable JavaScript to run this app. For more details see <a href="https://paidvideochat.com/html5-videochat/">HTML5 Videochat</a> or <a href="https://videowhisper.com/">contact HTML5 Videochat developers</a>.</noscript>
-<div id="videowhisperAppContainer"><div id="videowhisperVideochat"></div></div>
-<script>$dataCode;
-</script>
-<style>
-
-#videowhisperAppContainer
-{
-display: block;
-min-height: 50px;
-height: inherit;
-background-color: #eee;
-position: relative;
-z-index: 102 !important;
-}
-
-#videowhisperVideochat
-{
-display: block;
-width: 100%;
-height: 100%;
-position: absolute;
-z-index: 102 !important;
-}
-
-$cssCode
-</style>
-HTMLCODE;
+		$htmlCode  = $warningHtml;
+		$htmlCode .= '<!--VideoWhisper.com - HTML5 Videochat web app - uid:' . (int) $userID . ' u:' . esc_html( $username ) . '-->' . "\n";
+		$htmlCode .= '<noscript>You need to enable JavaScript to run this app. For more details see <a href="https://paidvideochat.com/html5-videochat/">HTML5 Videochat</a> or <a href="https://videowhisper.com/">contact HTML5 Videochat developers</a>.</noscript>' . "\n";
+		$htmlCode .= '<div id="' . esc_attr( $appContainerId ) . '"><div id="' . esc_attr( $appRootId ) . '"></div></div>' . "\n";
+		$htmlCode .= '<script>' . $dataCode . '</script>' . "\n";
+		$htmlCode .= '<style>' . "\n";
+		$htmlCode .= '#' . esc_attr( $appContainerId ) . "\n{\ndisplay: block;\nmin-height: 50px;\nheight: inherit;\nbackground-color: #eee;\nposition: relative;\nz-index: 102 !important;\n}\n";
+		$htmlCode .= '#' . esc_attr( $appRootId ) . "\n{\ndisplay: block;\nwidth: 100%;\nheight: 100%;\nposition: absolute;\nz-index: 102 !important;\n}\n";
+		$htmlCode .= $cssCode . "\n</style>";
 
 		return $htmlCode;
 
@@ -223,7 +244,8 @@ HTMLCODE;
 			$Protocol = 'https://';
 		}
 
-		$url = $Protocol . sanitize_text_field( $_SERVER['HTTP_HOST'] );
+		$host = isset( $_SERVER['HTTP_HOST'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) : '';
+		$url  = $Protocol . $host;
 
 		// on godaddy hosting uploads is in different folder like /var/www/clients/ ..
 		$upload_dir = wp_upload_dir();
@@ -238,8 +260,9 @@ HTMLCODE;
 		}
 
 		// under document root
-		if ( strstr( $file, sanitize_text_field( $_SERVER['DOCUMENT_ROOT'] ) ) ) {
-			return $url . str_replace( sanitize_text_field( $_SERVER['DOCUMENT_ROOT'] ), '', $file );
+		$document_root = isset( $_SERVER['DOCUMENT_ROOT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['DOCUMENT_ROOT'] ) ) : '';
+		if ( $document_root && strstr( $file, $document_root ) ) {
+			return $url . str_replace( $document_root, '', $file );
 		}
 
 		return $url . $file;
@@ -254,7 +277,7 @@ HTMLCODE;
 		$ip_keys = array( 'HTTP_CLIENT_IP', 'HTTP_X_FORWARDED_FOR', 'HTTP_X_FORWARDED', 'HTTP_X_CLUSTER_CLIENT_IP', 'HTTP_FORWARDED_FOR', 'HTTP_FORWARDED', 'REMOTE_ADDR' );
 		foreach ( $ip_keys as $key ) {
 			if ( array_key_exists( $key, $_SERVER ) === true ) {
-				foreach ( explode( ',', sanitize_text_field( $_SERVER[ $key ] ) ) as $ip ) {
+				foreach ( explode( ',', sanitize_text_field( wp_unslash( $_SERVER[ $key ] ) ) ) as $ip ) {
 					// trim for safety measures
 					$ip = trim( $ip );
 					// attempt to validate IP
@@ -265,7 +288,7 @@ HTMLCODE;
 			}
 		}
 
-		return isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( $_SERVER['REMOTE_ADDR'] ) : false;
+		return isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : false;
 	}
 
 
@@ -295,14 +318,14 @@ HTMLCODE;
 
 		// returns texts
 			return array(
-				'Record' => __( 'Record', 'ppv-live-webcams' ),
-				'Send'   => __( 'Send', 'ppv-live-webcams' ),
+					'Record' => __( 'Record', 'video-posts-webcam-recorder' ),
+					'Send'   => __( 'Send', 'video-posts-webcam-recorder' ),
 			);
 	}
 
-	static function appUserOptions( $session, $options ) {
+	static function appUserOptions( $userID, $options ) {
 		return array(
-			'h5v_dark' => self::is_true( get_user_meta( $session->uid, 'h5v_dark', true ) ),
+			'h5v_dark' => self::is_true( $userID ? get_user_meta( $userID, 'h5v_dark', true ) : false ),
 		);
 	}
 
@@ -324,7 +347,7 @@ HTMLCODE;
 
 		$response['VideoWhisper'] = 'https://videowhisper.com';
 
-		echo json_encode( $response );
+			echo wp_json_encode( $response );
 
 		die();
 	}
@@ -362,9 +385,9 @@ HTMLCODE;
 			'color'   => 'red',
 			'floated' => 'right',
 			'target'  => 'top',
-			'url'     => ( $exitURL ? $exitURL : get_permalink( $options['exitPage'] ) ),
+			'url'     => self::recorder_exit_url( $options, $exitURL ),
 			'text'    => 'Exit',
-			'tooltip' => __( 'Exit', 'ppv-live-webcams' ),
+			'tooltip' => __( 'Exit', 'video-posts-webcam-recorder' ),
 		);
 		$room['actionButtons']          = $actionButtons;
 
@@ -382,10 +405,16 @@ HTMLCODE;
 
 		if ( $movefile && ! isset( $movefile['error'] ) ) {
 			if ( ! $destination ) {
-				   return 0;
+				return 0;
 			}
-			   rename( $movefile['file'], $destination ); // $movefile[file, url, type]
-			   return 0;
+
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+			global $wp_filesystem;
+			if ( ! WP_Filesystem() || ! $wp_filesystem->move( $movefile['file'], $destination, true ) ) {
+				return __( 'Could not move the uploaded file.', 'video-posts-webcam-recorder' );
+			}
+
+			return 0;
 		} else {
 			/*
 			 * Error generated by _wp_handle_upload()
@@ -397,58 +426,103 @@ HTMLCODE;
 	}
 
 
+	/**
+	 * Returns the nonce-protected public AJAX endpoint used by the legacy app.
+	 *
+	 * Passing the endpoint as the explicit admin_url() path preserves the core
+	 * admin-ajax.php route when an endpoint guard customizes general admin URLs.
+	 *
+	 * @return string
+	 */
+	static function recorder_ajax_url() {
+		return add_query_arg(
+			array(
+				'action'   => 'vw_rec_app',
+				'_wpnonce' => wp_create_nonce( 'vw_rec_app' ),
+			),
+			admin_url( 'admin-ajax.php' )
+		);
+	}
+
 	// !App Ajax handlers
-	function vw_rec_app() {
-		 $options = self::getOptions();
+	static function vw_rec_app() {
+		if ( ! check_ajax_referer( 'vw_rec_app', '_wpnonce', false ) ) {
+			wp_send_json_error( array( 'message' => __( 'Invalid request.', 'video-posts-webcam-recorder' ) ), 403 );
+		}
+
+		$options = self::getOptions();
 		ob_clean();
 
 		$http_origin              = get_http_origin();
 		$response['http_origin']  = $http_origin;
 		$response['VideoWhisper'] = 'https://videowhisper.com';
 
-		$task    = sanitize_file_name( $_POST['task'] );
-		$devMode = self::is_true( sanitize_text_field( $_POST['devMode'] ) ); // app in devMode
+		$task    = isset( $_POST['task'] ) ? sanitize_file_name( wp_unslash( $_POST['task'] ) ) : '';
+		$devMode = isset( $_POST['devMode'] ) ? self::is_true( sanitize_text_field( wp_unslash( $_POST['devMode'] ) ) ) : false; // app in devMode
 
-		$requestUID = intval( $_POST['requestUID'] ); // directly requested private call
+		$requestUID = isset( $_POST['requestUID'] ) ? absint( wp_unslash( $_POST['requestUID'] ) ) : 0; // directly requested private call
 
 		// originally passed trough window after creating session
 		// urlvar user_id > php var $userID
+		$userID = 0;
+		$sessionID = 0;
+		$roomID = 0;
+		$sessionKey = 'VideoWhisper';
+		$privateUID = 0;
+		$roomActionID = 0;
+		$exitURL = '';
 
-		$VideoWhisper = isset( $_POST['VideoWhisper'] ) ? (array) $_POST['VideoWhisper'] : array(); // sanitize elements as needed: int, url
+		$VideoWhisper = isset( $_POST['VideoWhisper'] ) && is_array( $_POST['VideoWhisper'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['VideoWhisper'] ) ) : array();
 
 		// session info received trough VideoWhisper POST var
 		if ( count( $VideoWhisper ) ) {
-			$userID     = intval( $VideoWhisper['userID'] );
-			$sessionID  = intval( $VideoWhisper['sessionID'] );
-			$roomID     = intval( $VideoWhisper['roomID'] );
-			$sessionKey = intval( $VideoWhisper['sessionKey'] );
+			$userID     = absint( $VideoWhisper['userID'] ?? 0 );
+			$sessionID  = absint( $VideoWhisper['sessionID'] ?? 0 );
+			$roomID     = absint( $VideoWhisper['roomID'] ?? 0 );
+			$sessionKey = sanitize_text_field( $VideoWhisper['sessionKey'] ?? 'VideoWhisper' );
 
-			$privateUID   = intval( array( 'privateUID' ) ); // in private call
-			$roomActionID = intval( $VideoWhisper['roomActionID'] );
+			$privateUID   = absint( $VideoWhisper[ 'privateUID' ] ?? 0 ); // in private call
+			$roomActionID = absint( $VideoWhisper['roomActionID'] ?? 0 );
 
-			$exitURL = sanitize_url( $VideoWhisper['exitURL'] );
+			$exitURL = sanitize_url( $VideoWhisper['exitURL'] ?? '' );
 		}
 
 		$user = wp_get_current_user();
+		$user_exists = $user && $user->exists();
 
-		if ( $user ) {
+		if ( $user_exists ) {
+			if ( ! $userID ) {
+				$userID = intval( $user->ID );
+			}
+			if ( ! $sessionID ) {
+				$sessionID = 1;
+			}
+			if ( ! $roomID ) {
+				$roomID = 1;
+			}
 			if ( $userID != $user->ID ) {
 				self::appFail( "Invalid userID ($userID)!" );
 			}
-			$userName = sanitize_file_name( $user->user_nicename );
+			$userName = sanitize_file_name( $user->user_nicename ? $user->user_nicename : $user->user_login );
+			$roomName = $userName;
+		} else {
+			$userID = 0;
+			$digest = self::browser_recorder_guest_digest();
+			if ( ! $digest ) self::appFail( __( 'The recording session has expired. Reload the page and try again.', 'video-posts-webcam-recorder' ) );
+			$userName = 'guest_' . $digest;
 			$roomName = $userName;
 		}
 
 		if ( $task == 'login' ) {
 			// retrieve wp info
-			if ( ! $user ) {
+			if ( ! $user_exists ) {
 								$isVisitor = 1;
 				// self::appFail('User not found: ' . $userID);
 
-				if ( sanitize_text_field( $_COOKIE['htmlchat_username'] ) ) {
-					$userName = sanitize_text_field( $_COOKIE['htmlchat_username'] );
-				} else {
-					$userName = 'G_' . base_convert( time() % 36 * rand( 0, 36 * 36 ), 10, 36 );
+					if ( isset( $_COOKIE['htmlchat_username'] ) && sanitize_text_field( wp_unslash( $_COOKIE['htmlchat_username'] ) ) ) {
+						$userName = sanitize_text_field( wp_unslash( $_COOKIE['htmlchat_username'] ) );
+					} else {
+						$userName = 'G_' . base_convert( time() % 36 * wp_rand( 0, 36 * 36 ), 10, 36 );
 					setcookie( 'htmlchat_username', $userName );
 				}
 
@@ -488,24 +562,24 @@ HTMLCODE;
 
 					// if ($userID != $rm->owner) $privateUID = $rm->owner; //the other user is room owner
 
-					$response['room'] = self::appRoom( $username, $options, $exitURL );
+					$response['room'] = self::appRoom( $userName, $options, $exitURL );
 
-					$response['user']['options'] = self::appUserOptions( $session, $options );
+					$response['user']['options'] = self::appUserOptions( $userID, $options );
 
 					// config params, const
 					$response['config'] = array(
-						'wss'              => $options['wsURLWebRTC'],
-						'application'      => $options['applicationWebRTC'],
+						'wss'              => $options['wsURLWebRTC'] ?? '',
+						'application'      => $options['applicationWebRTC'] ?? '',
 
-						'videoCodec'       => $options['webrtcVideoCodec'],
-						'videoBitrate'     => $options['webrtcVideoBitrate'],
-						'audioBitrate'     => $options['webrtcAudioBitrate'],
-						'audioCodec'       => $options['webrtcAudioCodec'],
+						'videoCodec'       => $options['webrtcVideoCodec'] ?? '',
+						'videoBitrate'     => $options['webrtcVideoBitrate'] ?? 0,
+						'audioBitrate'     => $options['webrtcAudioBitrate'] ?? 0,
+						'audioCodec'       => $options['webrtcAudioCodec'] ?? '',
 						'autoBroadcast'    => false,
 						'actionFullscreen' => true,
 						'actionFullpage'   => false,
 
-						'serverURL'        => admin_url() . 'admin-ajax.php?action=vw_rec_app',
+						'serverURL'        => self::recorder_ajax_url(),
 					);
 
 					// translations
@@ -524,7 +598,10 @@ HTMLCODE;
 						}
 					}
 
-					$response['config']['exitURL'] = $exitURL ? $exitURL : get_permalink( $options['exitPage'] );
+					// The app must keep using the local, nonce-protected AJAX endpoint.
+					$response['config']['serverURL'] = self::recorder_ajax_url();
+
+					$response['config']['exitURL'] = self::recorder_exit_url( $options, $exitURL );
 
 					$response['config']['loaded'] = true;
 
@@ -551,64 +628,51 @@ HTMLCODE;
 				if ( ! $roomName ) {
 					self::appFail( 'No room for recording.' );
 				}
-				if ( strstr( $filename, '.php' ) ) {
+				if ( strstr( $roomName, '.php' ) ) {
 					self::appFail( 'Bad uploader!' );
 				}
 
-				$mode     = sanitize_text_field( $_POST['mode'] );
-				$scenario = sanitize_text_field( $_POST['scenario'] );
+					$mode     = isset( $_POST['mode'] ) ? sanitize_text_field( wp_unslash( $_POST['mode'] ) ) : '';
+					$scenario = isset( $_POST['scenario'] ) ? sanitize_text_field( wp_unslash( $_POST['scenario'] ) ) : '';
 
 				if ( ! $privateUID ) {
 					$privateUID = 0; // public room
 				}
 
-				// generate same private room folder for both users
-				if ( $privateUID ) {
-					if ( $isPerformer ) {
-						$proom = $userID . '_' . $privateUID; // performer id first
-					} else {
-						$proom = $privateUID . '_' . $userID;
+					$destination = $options['uploadsPath'];
+					if ( ! wp_mkdir_p( $destination ) ) {
+						self::appFail( __( 'Could not create the uploads directory.', 'video-posts-webcam-recorder' ) );
 					}
-				}
 
-				$destination = $options['uploadsPath'];
-				if ( ! file_exists( $destination ) ) {
-					mkdir( $destination );
-				}
-
-				$destination .= "/$roomName";
-				if ( ! file_exists( $destination ) ) {
-					mkdir( $destination );
-				}
-
-				if ( $proom ) {
-					$destination .= "/$proom";
-					if ( ! file_exists( $destination ) ) {
-						mkdir( $destination );
+					$destination .= "/$roomName";
+					if ( ! wp_mkdir_p( $destination ) ) {
+						self::appFail( __( 'Could not create the recording directory.', 'video-posts-webcam-recorder' ) );
 					}
-				}
 
 				// $response['_FILES'] = $_FILES;
 
 				$allowed = array( 'mp3', 'ogg', 'opus', 'mp4', 'webm' );
 
 				$uploads  = 0;
-				$filename = '';
+					$filename = '';
+					$filepath = '';
 
-				if ( isset( $_FILES ) ) {
+					if ( ! empty( $_FILES ) ) {
 					if ( is_array( $_FILES ) ) {
 						foreach ( $_FILES as $ix => $file ) {
 
-							$filename = filter_var( $file['name'], FILTER_SANITIZE_STRING );
+								$filename = isset( $file['name'] ) ? sanitize_file_name( wp_unslash( $file['name'] ) ) : '';
 
 							$ext                          = strtolower( pathinfo( $filename, PATHINFO_EXTENSION ) );
 							$response['uploadRecLastExt'] = $ext;
 							$response['uploadRecLastF']   = $filename;
 
+							$filename = wp_unique_filename( $destination, $filename );
+							$response['uploadRecLastF'] = $filename;
 							$filepath = $destination . '/' . $filename;
 
-							if ( in_array( $ext, $allowed ) ) {
-								if ( file_exists( $file['tmp_name'] ) ) {
+								if ( in_array( $ext, $allowed, true ) ) {
+									if ( ! empty( $file['tmp_name'] ) && file_exists( $file['tmp_name'] ) ) {
 									$errorUp = self::handle_upload( $file, $filepath ); // handle trough wp_handle_upload()
 									if ( $errorUp ) {
 										$response['warning'] = ( $response['warning'] ? $response['warning'] . '; ' : '' ) . 'Error uploading ' . esc_html( $filename . ':' . $errorUp );
@@ -634,11 +698,25 @@ HTMLCODE;
 										require_once ABSPATH . 'wp-admin/includes/media.php';
 										require_once ABSPATH . 'wp-admin/includes/image.php';
 
-										// Generate the metadata for the attachment, and update the database record.
-										$attach_data = wp_generate_attachment_metadata( $attach_id, $filepath );
-										if ( ! empty( $attach_data ) ) {
-											wp_update_attachment_metadata( $attach_id, $attach_data );
+										 // Generate the metadata for the attachment, and update the database record.
+											try {
+												$attach_data = wp_generate_attachment_metadata( $attach_id, $filepath );
+												if ( ! empty( $attach_data ) ) {
+													wp_update_attachment_metadata( $attach_id, $attach_data );
+												}
+											} catch (Exception $e) {
+												// Create a basic metadata array with file information
+												$attach_data = array(
+													'file' => wp_basename( $filepath ),
+													'width' => 0,
+													'height' => 0,
+												);
+												wp_update_attachment_metadata( $attach_id, $attach_data );
+											
+											// Add a warning to the response
+											$response['warning'] = ($response['warning'] ?? '') . 'Error processing video metadata. The file may be incompatible or corrupted.';
 										}
+										//end $options['mediaLibrary']
 									}
 								}
 							}
@@ -648,7 +726,7 @@ HTMLCODE;
 
 				$response['uploadCount'] = $uploads;
 
-				if ( ! file_exists( $filepath ) ) {
+					if ( ! $filepath || ! file_exists( $filepath ) ) {
 					$response['warning'] = 'Recording upload failed!';
 				}
 
@@ -679,11 +757,11 @@ HTMLCODE;
 
 		$response['startTime']           = 0;
 		$response['messages']            = array(); // messages list
-		$response['timestamp']           = $ztime; // update time
+		$response['timestamp']           = time(); // update time
 		$response['lastMessageID']       = 0;
 		$response['roomUpdate']['users'] = array();
 
-		echo json_encode( $response );
+		echo wp_json_encode( $response );
 		die();
 	}
 
