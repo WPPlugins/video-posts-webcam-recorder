@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2.
 msgid ""
 msgstr ""
-"Project-Id-Version: Webcam Microphone Screen Recorder - Media Capture 3.4.4\n"
+"Project-Id-Version: Webcam Microphone Screen Recorder - Media Capture 3.4.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/video-posts-webcam-recorder\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-02T15:06:30+00:00\n"
+"POT-Creation-Date: 2026-11-05T17:23:21+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: video-posts-webcam-recorder\n"
@@ -103,11 +103,11 @@ msgstr ""
 msgid "Browser recording"
 msgstr ""
 
-#: inc/browser-recorder.php:325
+#: inc/browser-recorder.php:332
 msgid "Browser-reported information is not available."
 msgstr ""
 
-#: inc/browser-recorder.php:339
+#: inc/browser-recorder.php:346
 msgid "Please log in to record."
 msgstr ""
 

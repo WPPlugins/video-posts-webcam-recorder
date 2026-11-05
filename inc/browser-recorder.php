@@ -294,10 +294,17 @@ trait BrowserRecorder {
 	}
 
 	static function browser_recorder_mimes() {
-		return array(
-			'webm' => 'video/webm', 'mp4' => 'video/mp4', 'm4a' => 'audio/mp4', 'ogg' => 'audio/ogg',
+		// Core maps M4A to audio/mpeg and validates its real audio MIME aliases.
+		$mimes = array(
+			'webm' => 'video/webm', 'mp4' => 'video/mp4', 'm4a' => 'audio/mpeg', 'ogg' => 'audio/ogg',
 			'opus' => 'audio/ogg', 'mp3' => 'audio/mpeg', 'jpg|jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp',
 		);
+		// The core MP3/M4A MIME group alone does not enforce each network extension.
+		if ( is_multisite() ) {
+			$types = get_site_option( 'upload_filetypes', 'jpg jpeg png gif' );
+			if ( ! is_string( $types ) || ! in_array( 'm4a', preg_split( '/\s+/', strtolower( trim( $types ) ) ), true ) ) { unset( $mimes['m4a'] ); }
+		}
+		return $mimes;
 	}
 
 	static function browser_recorder_sanitize_metadata( $metadata ) {

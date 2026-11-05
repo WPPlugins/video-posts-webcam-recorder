@@ -43,6 +43,8 @@ Create video, audio, screen recordings, photos and screenshots directly in WordP
 = How to Use the Recorder = 
 Choose the enabled capture type in Settings or shortcode attributes. Allow the requested camera, microphone or screen permission, check the preview and start recording. Review the result, then accept it to save it to WordPress or discard it and try again. The browser supplies a compatible media format, and Video Share VOD can process accepted video when its integration is enabled.
 
+M4A audio uses WordPress's standard audio MIME mapping. WordPress still checks the uploaded file, and a multisite network must permit the `m4a` extension. The plugin does not enable a blocked format or change network settings.
+
 = WordPress Editor and Media Library Integration =
 
 When Media Library integration is enabled, users with permission to upload files can capture and use media without leaving the WordPress workflow:
@@ -99,6 +101,10 @@ Please report security bugs found in the source code of the undefined plugin thr
 
 
 == Changelog ==
+
+= 3.4.5 =
+* Fixed valid M4A audio uploads by matching WordPress's canonical MIME mapping while retaining core file verification and exact network extension policy.
+* No changes to recording sessions, ownership, video publishing or original recordings.
 
 = 3.4.4 =
 * Security: bind guest browser-recorder uploads and ownership checks to an HttpOnly browser-session cookie and prevent shared caching of recorder pages. Existing guest recording sessions must reload.
