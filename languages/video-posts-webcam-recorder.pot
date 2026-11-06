@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2.
 msgid ""
 msgstr ""
-"Project-Id-Version: Webcam Microphone Screen Recorder - Media Capture 3.4.5\n"
+"Project-Id-Version: Webcam Microphone Screen Recorder - Media Capture 3.5.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/video-posts-webcam-recorder\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-05T17:23:21+00:00\n"
+"POT-Creation-Date: 2026-11-06T11:48:10+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: video-posts-webcam-recorder\n"
@@ -43,72 +43,443 @@ msgstr ""
 msgid "No recorder item types are enabled in Recorder settings."
 msgstr ""
 
-#: inc/browser-recorder.php:154
+#: inc/browser-recorder.php:155
 msgid "Add Webcam Recording"
 msgstr ""
 
-#: inc/browser-recorder.php:155
+#: inc/browser-recorder.php:156
 msgid "Add Microphone Recording"
 msgstr ""
 
-#: inc/browser-recorder.php:156
 #: inc/browser-recorder.php:157
+#: inc/browser-recorder.php:158
 msgid "Add Screen Recording"
 msgstr ""
 
-#: inc/browser-recorder.php:158
+#: inc/browser-recorder.php:159
 msgid "Add Webcam Photo"
 msgstr ""
 
-#: inc/browser-recorder.php:159
+#: inc/browser-recorder.php:160
 msgid "Add Screen Screenshot"
 msgstr ""
 
-#: inc/browser-recorder.php:161
+#: inc/browser-recorder.php:162
 msgid "Add recording"
 msgstr ""
 
-#: inc/browser-recorder.php:178
+#: inc/browser-recorder.php:186
 msgid "You are not allowed to record here."
 msgstr ""
 
-#: inc/browser-recorder.php:183
-#: inc/browser-recorder.php:268
+#: inc/browser-recorder.php:191
+#: inc/browser-recorder.php:276
 #: inc/h5videochat.php:511
 msgid "The recording session has expired. Reload the page and try again."
 msgstr ""
 
-#: inc/browser-recorder.php:189
+#: inc/browser-recorder.php:197
 msgid "No valid recording was uploaded."
 msgstr ""
 
-#: inc/browser-recorder.php:192
+#: inc/browser-recorder.php:200
 msgid "The uploaded file is too large."
 msgstr ""
 
-#: inc/browser-recorder.php:231
+#: inc/browser-recorder.php:239
 msgid "The recording could not be added to WordPress."
 msgstr ""
 
-#: inc/browser-recorder.php:273
+#: inc/browser-recorder.php:281
 msgid "The requested Media Library item was not found."
 msgstr ""
 
-#: inc/browser-recorder.php:278
+#: inc/browser-recorder.php:286
 #: inc/options.php:192
 msgid "The Media Library item could not be removed."
 msgstr ""
 
-#: inc/browser-recorder.php:293
+#: inc/browser-recorder.php:301
 msgid "Browser recording"
 msgstr ""
 
-#: inc/browser-recorder.php:332
+#: inc/browser-recorder.php:340
 msgid "Browser-reported information is not available."
 msgstr ""
 
-#: inc/browser-recorder.php:346
+#: inc/browser-recorder.php:354
 msgid "Please log in to record."
+msgstr ""
+
+#: inc/class-creator-media.php:35
+msgid "This media needs review. Check your Media Library or saved item before sending another copy."
+msgstr ""
+
+#: inc/class-creator-media.php:135
+msgid "WordPress post"
+msgstr ""
+
+#: inc/class-creator-media.php:214
+msgid "Check the saved item or Media Library. This handoff will not be created or published again automatically."
+msgstr ""
+
+#: inc/class-creator-media.php:214
+msgid "Saved. Open the destination editor to review the item."
+msgstr ""
+
+#: inc/class-creator-media.php:278
+msgid "Open the destination editor to review this draft."
+msgstr ""
+
+#: inc/class-creator-media.php:321
+msgid "Sign in with recording and Media Library upload access to add creator media."
+msgstr ""
+
+#: inc/class-creator-media.php:331
+msgid "No destination is available with your current content permissions."
+msgstr ""
+
+#: inc/class-creator-media.php:337
+msgid "Upload"
+msgstr ""
+
+#: inc/class-creator-media.php:338
+msgid "Choose a video, audio file or picture"
+msgstr ""
+
+#: inc/class-creator-media.php:339
+msgid "Upload for review"
+msgstr ""
+
+#: inc/class-creator-media.php:340
+msgid "Title"
+msgstr ""
+
+#: inc/class-creator-media.php:341
+msgid "Description"
+msgstr ""
+
+#: inc/class-creator-media.php:342
+msgid "Destination"
+msgstr ""
+
+#: inc/class-creator-media.php:343
+msgid "Save draft"
+msgstr ""
+
+#: inc/class-creator-media.php:344
+msgid "Save and publish when permitted"
+msgstr ""
+
+#: inc/class-creator-media.php:345
+msgid "Check the saved item"
+msgstr ""
+
+#: inc/class-creator-media.php:346
+msgid "Add another item"
+msgstr ""
+
+#: inc/class-creator-media.php:347
+msgid "Review mode: accepting a recording retains it in Media Library. Choose Save draft to send it to the destination editor."
+msgstr ""
+
+#: inc/class-creator-media.php:348
+msgid "Direct mode: accepting a new recording saves it to this destination and may publish it when your native permissions allow. File uploads still require the save button."
+msgstr ""
+
+#: inc/class-creator-media.php:349
+msgid "Working…"
+msgstr ""
+
+#: inc/class-creator-media.php:350
+msgid "Media retained. Review the title and destination, then save."
+msgstr ""
+
+#: inc/class-creator-media.php:351
+msgid "This action needs review. Check Media Library or the saved item before sending another copy."
+msgstr ""
+
+#: inc/class-creator-media.php:352
+msgid "The destination settings changed. Review the publication notice and choose the save button again."
+msgstr ""
+
+#: inc/class-creator-media.php:353
+msgid "This media already has a destination. Its first saved title, description and review mode are retained."
+msgstr ""
+
+#: inc/class-creator-media.php:354
+msgid "Open destination editor"
+msgstr ""
+
+#: inc/class-creator-media.php:355
+msgid "Preview item"
+msgstr ""
+
+#: inc/class-creator-media.php:356
+msgid "Published item"
+msgstr ""
+
+#: inc/class-creator-media.php:357
+msgid "Draft saved for review"
+msgstr ""
+
+#: inc/class-creator-media.php:358
+msgid "Choose a file or accept a recording first."
+msgstr ""
+
+#: inc/class-creator-media.php:359
+msgid "Use a permitted video, audio or image file up to the displayed upload limit."
+msgstr ""
+
+#: inc/class-creator-media.php:360
+msgid "No destination is available for this media type."
+msgstr ""
+
+#: inc/class-creator-media.php:361
+msgid "Record video"
+msgstr ""
+
+#: inc/class-creator-media.php:362
+msgid "Record audio"
+msgstr ""
+
+#: inc/class-creator-media.php:363
+msgid "Webcam photo"
+msgstr ""
+
+#: inc/class-creator-media.php:364
+#: inc/media-capture-admin.php:203
+msgid "Screenshot"
+msgstr ""
+
+#: inc/class-creator-media.php:365
+msgid "Record screen"
+msgstr ""
+
+#: inc/class-creator-media.php:366
+msgid "Record screen with microphone"
+msgstr ""
+
+#: inc/class-creator-media.php:370
+msgid "Add creator media"
+msgstr ""
+
+#: inc/class-creator-media.php:370
+msgid "Upload or capture, review your destination, then continue in its native content editor. This workflow does not set prices or change access."
+msgstr ""
+
+#: inc/class-creator-media.php:371
+msgid "Media Library storage does not add paid-media protection. Review your site delivery settings before uploading private media."
+msgstr ""
+
+#. translators: %s: maximum upload size such as 100 MB.
+#: inc/class-creator-media.php:373
+#, php-format
+msgid "Maximum source size: %s. Original files are retained in Media Library."
+msgstr ""
+
+#: inc/class-creator-media.php:374
+msgid "Open Media Library"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:15
+#: inc/class-creator-onboarding.php:122
+msgid "Recorder quick setup"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:15
+msgid "Quick setup"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:19
+msgid "Webcam video"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:19
+msgid "Microphone audio"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:20
+msgid "Screen capture"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:20
+msgid "Webcam photos"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:21
+msgid "Screenshots"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:21
+msgid "Request microphone audio with screen capture"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:22
+msgid "Open capture preview directly"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:22
+msgid "Add accepted media to the Media Library"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:23
+msgid "Enable creator WordPress posts"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:23
+msgid "Creator publishing"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:42
+msgid "Enable the Media Library before enabling creator WordPress posts."
+msgstr ""
+
+#: inc/class-creator-onboarding.php:45
+msgid "Choose a valid setup with at least one capture type, then preview again."
+msgstr ""
+
+#: inc/class-creator-onboarding.php:84
+#: inc/class-creator-onboarding.php:94
+msgid "You are not allowed to change recorder setup with this request."
+msgstr ""
+
+#: inc/class-creator-onboarding.php:97
+msgid "This preview is no longer current. Review the settings again before saving."
+msgstr ""
+
+#: inc/class-creator-onboarding.php:102
+msgid "The setup could not be saved. Preview the settings again."
+msgstr ""
+
+#: inc/class-creator-onboarding.php:106
+#: inc/class-creator-onboarding.php:139
+msgid "Publish directly when permitted"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:106
+#: inc/class-creator-onboarding.php:139
+msgid "Review before publishing"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:107
+msgid "Disabled"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:107
+msgid "Enabled"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:110
+msgid "You are not allowed to manage recorder setup."
+msgstr ""
+
+#: inc/class-creator-onboarding.php:124
+msgid "Recorder setup saved."
+msgstr ""
+
+#: inc/class-creator-onboarding.php:126
+msgid "Review these changes"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:126
+msgid "Setting"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:126
+msgid "Current"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:126
+msgid "After saving"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:129
+msgid "Save these changes"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:131
+msgid "Choose capture types and the optional creator workflow, then review the exact settings before saving."
+msgstr ""
+
+#: inc/class-creator-onboarding.php:132
+msgid "These choices apply to the browser recorder. Select that app in Advanced settings to use them."
+msgstr ""
+
+#: inc/class-creator-onboarding.php:134
+msgid "Capture choices"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:134
+msgid "Preset"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:135
+msgid "Keep custom choices"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:135
+msgid "All capture types"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:135
+msgid "Video and audio"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:135
+msgid "Voice only"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:135
+msgid "Screen tutorials"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:135
+msgid "Photos and screenshots"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:137
+msgid "Presets are applied when you preview. Custom choices use the switches below."
+msgstr ""
+
+#: inc/class-creator-onboarding.php:142
+msgid "Creator posts require the Media Library. Direct publishing still requires permission to publish WordPress posts."
+msgstr ""
+
+#: inc/class-creator-onboarding.php:143
+msgid "Preview changes"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:143
+msgid "Next steps"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:143
+msgid "Advanced settings"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:143
+msgid "Integrations"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:150
+msgid "Optional content and community plugins"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:150
+msgid "These links do not install, activate or change another plugin."
+msgstr ""
+
+#: inc/class-creator-onboarding.php:152
+msgid "Open settings"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:153
+msgid "Find in Plugins"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:154
+msgid "View plugin directory"
 msgstr ""
 
 #: inc/h5videochat.php:321
@@ -128,7 +499,7 @@ msgid "Could not move the uploaded file."
 msgstr ""
 
 #: inc/h5videochat.php:450
-#: videoposts.php:155
+#: videoposts.php:158
 msgid "Invalid request."
 msgstr ""
 
@@ -178,25 +549,21 @@ msgstr ""
 msgid "Contact developers"
 msgstr ""
 
-#: inc/media-capture-admin.php:197
+#: inc/media-capture-admin.php:198
 msgid "Webcam Video"
 msgstr ""
 
-#: inc/media-capture-admin.php:198
+#: inc/media-capture-admin.php:199
 msgid "Microphone Audio"
 msgstr ""
 
-#: inc/media-capture-admin.php:199
 #: inc/media-capture-admin.php:200
+#: inc/media-capture-admin.php:201
 msgid "Screen Capture"
 msgstr ""
 
-#: inc/media-capture-admin.php:201
-msgid "Webcam Photo"
-msgstr ""
-
 #: inc/media-capture-admin.php:202
-msgid "Screenshot"
+msgid "Webcam Photo"
 msgstr ""
 
 #: inc/options.php:52
@@ -381,6 +748,6 @@ msgstr ""
 msgid "Quick links:"
 msgstr ""
 
-#: videoposts.php:54
+#: videoposts.php:57
 msgid "You do not have permissions to share videos!"
 msgstr ""

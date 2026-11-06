@@ -1,0 +1,52 @@
+Recorder app extension contract v1
+==================================
+
+The bundled browser recorder runs independently. Optional installed plugins may
+select another compatible, self-hosted app without replacing any upload,
+ownership, comment, paid-content or creator permission handler.
+
+Filter: videowhisper_recorder_app_assets_v1
+Arguments: $assets, $context. Return all three asset keys:
+  script_url: HTTP(S) URL of the compatible browser IIFE
+  style_url: HTTP(S) URL of its stylesheet
+  version: 1-100 letters/digits/dots/underscores/hyphens for cache invalidation
+
+Context:
+  schema=1; app=web-recorder; config_contract=1;
+  plugin=video-posts-webcam-recorder OR video-comments-webcam-recorder.
+
+The replacement must be an installed/self-hosted asset on a configured WordPress
+site/content/plugin origin. Invalid shapes, credentials in URLs, fragments or
+foreign origins fall back to the included app. A remote script URL, request
+parameter or shortcode attribute cannot select a build. An extension should
+verify its local files exist and their checksums match its release manifest
+before returning an asset pair. No automatic remote executable download occurs.
+
+The selected app must expose window.VideoWhisperRecorder.mount(config), preserve
+per-instance callbacks and the recorder upload protocol, and honor supplied
+host limits, completion choices and capture requirements. The owning WordPress
+plugin remains authoritative for file types, source checks and operations. App
+selection does not grant publishing, increase PHP/network upload limits, change
+content access, approve public samples or create accounts.
+
+Action: videowhisper_recorder_app_enqueued_v1
+Arguments: the selected $assets, then the same $context. Runs after enqueue.
+Neither hook includes credentials, tokens, user identities or upload paths.
+
+Example for a separately installed compatible app (server-side PHP):
+
+add_filter( 'videowhisper_recorder_app_assets_v1', function( $assets, $context ) {
+    if ( 1 !== ( $context['schema'] ?? null ) ||
+         'web-recorder' !== ( $context['app'] ?? '' ) ) {
+        return $assets;
+    }
+    // First verify these installed files against your own release manifest.
+    $assets['script_url'] = content_url( '/my-recorder/app.browser.js' );
+    $assets['style_url'] = content_url( '/my-recorder/app.css' );
+    $assets['version'] = '1.0.0';
+    return $assets;
+}, 10, 2 );
+
+App source, license and reproducible build details: BUILD.txt and
+build-manifest.json in this directory. Extensions own their own distribution;
+private implementations are not included in the directory plugin.

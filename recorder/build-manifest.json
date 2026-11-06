@@ -1,0 +1,80 @@
+{
+  "application": "VideoWhisper Webcam Microphone Screen Recorder",
+  "variant": "free",
+  "source_version": "0.1.0",
+  "build_version": "0.1.0-sha-cb1bf75b030a",
+  "license": "GPL-2.0-or-later",
+  "source_repository": "https://github.com/videowhisper/Webcam-Microphone-Screen-Recorder",
+  "exact_public_commit": "4ff2216f67972573f2a42e0f58b773a18d806ad3",
+  "source_tree_sha256": "cb1bf75b030ac8d493d9b31c2d79f0e24cc9fd17aad2d81cad2f36be83f3aa34",
+  "fingerprint_method": "SHA256 of sorted compact JSON path-to-SHA256 mapping.",
+  "source_files": {
+    "package-lock.json": "bc2447740aac82a56d8dc65939c3d8710c7240fa2a2d45aba8b23afe472b82ef",
+    "package.json": "fb9ebdca579149e1d40a74364d0eaead74ae5cfec727baa2e6c9c9bfabb3df7a",
+    "packages/recorder-core/package.json": "2729d0d5c57aa273b0aed47404e442d65da57cf06cced86588f5f3b67593649e",
+    "packages/recorder-core/src/capabilities.ts": "5715c8af47501abd147e645cd6e0dc6c203350bb3240f8ccd3f44b22fc32a6ee",
+    "packages/recorder-core/src/constraints.ts": "3f5d55f7612c701c72589ffaf2dd1bd5125ef38ea58bd3fbeda06c5e0f9fa72a",
+    "packages/recorder-core/src/errors.ts": "de6bd3271fe9e3df865a6af2d7dfa88a96c1a95ad41ad7945c6e41e8e32a34fb",
+    "packages/recorder-core/src/events.ts": "5eb8ec7d7d69f1b44f7d276aa463cbfe2ccf4fae04773d84316cf29aef8fc431",
+    "packages/recorder-core/src/index.ts": "ec5489baec7133a411d226d7e4b0bdba5ca8749ac19bed5ad6cfb4286898750a",
+    "packages/recorder-core/src/recorder.ts": "ebfa906f5b1f036628b7e5e669297e1637bad51314d98446add4e2b31096c609",
+    "packages/recorder-core/src/utils.ts": "a05327e62ca750781388ad78898335638e85aeee6e1aeae4b45a5fe505415260",
+    "packages/recorder-core/tsconfig.json": "aaa12906dac8967970d831cfadf2ae6757ce39041eab5e7097de0ec3d493c884",
+    "packages/recorder-free/package.json": "12110f362b856cfec99b94c3fe2b6960924acf3216f299a5d6de0838bcf387d9",
+    "packages/recorder-free/src/index.ts": "665284bfc66bbbb461946ab820bb6b8a9282674a2093aa9ffbcad3ad55651ace",
+    "packages/recorder-free/tsconfig.json": "aaa12906dac8967970d831cfadf2ae6757ce39041eab5e7097de0ec3d493c884",
+    "packages/recorder-iframe/package.json": "5023729b9182ae11d8bb4d5afc5c06c801abf9a43394a6d5eb388c2f0ee658a5",
+    "packages/recorder-iframe/src/index.tsx": "f04464c0f11be802eedcd5ed7a727aaede2634a4bf1ed75542d2ec7b5cca5792",
+    "packages/recorder-iframe/tsconfig.json": "95c501e4deac8c27ca9315dcfebdedc5f0d0496ba07039f6cdbc2c6fe8f0398b",
+    "packages/recorder-iframe/vite.config.ts": "8f685624d56921481805c64631903e676b16600c4c0879f96e25d6d5bc3dcf9e",
+    "packages/recorder-react/package.json": "6e1c6b7bad88af54f1c93875c9edc9e0a1fd3afbd45b08e8447dc5be83bf7c9c",
+    "packages/recorder-react/src/index.tsx": "e7df86341a264aa57b2dcd09f35e9cfd9fbe45cd37f1e4683229a7a9030d92d0",
+    "packages/recorder-react/tsconfig.json": "b85e9a29ed1e3dbca3d891033f4d01a43ab71b18a7a84c8efbe499f3b162d6c7",
+    "packages/recorder-types/package.json": "26047732e2f3a08699586aacae20c32579338f1e9db8c19de177e734881fad07",
+    "packages/recorder-types/src/index.ts": "dd8a2114483c612c81d75cf8ccf8eda0e94bd3902f6ead7c70276cc1395de80f",
+    "packages/recorder-types/tsconfig.json": "48d4b271858044bd44151005a535dc17927168b2008dc6ca72c9b97fd46fa15f",
+    "packages/recorder-ui/package.json": "d421a9b1d5539b857d2fa2f7b0c9aca660516545d658edff6fe33afc62302f1b",
+    "packages/recorder-ui/src/index.ts": "00a0e272b3bacfdb48dda174d249c95a94cb62bd0b5e09f21446cf5f9f599f18",
+    "packages/recorder-ui/src/styles.css": "970ca9023a6b8f63ed8c96511ccddfcaa02b91d073321ffb60a67ba7c09e3fcb",
+    "packages/recorder-ui/tsconfig.json": "aaa12906dac8967970d831cfadf2ae6757ce39041eab5e7097de0ec3d493c884",
+    "packages/recorder-upload/package.json": "151e2592f5f760b0506e96806e4fbbd0cda9c2a654ba30204bf4ca48b374b869",
+    "packages/recorder-upload/src/index.ts": "a2e012410e7bdace20dc26de0dd848986ce4112239fec357633f995c6b3889c4",
+    "packages/recorder-upload/tsconfig.json": "aaa12906dac8967970d831cfadf2ae6757ce39041eab5e7097de0ec3d493c884",
+    "packages/recorder-vanilla/package.json": "f9fc1e95fb884bcd15c360376e0d7f72671bb0b6005b97ac8fdcdf886adbdf31",
+    "packages/recorder-vanilla/src/index.tsx": "b4cdc2fe84f0e705c8ef1bfda6d9b227444d5f829be6bbff6d0a5c3ab773b37b",
+    "packages/recorder-vanilla/tsconfig.json": "2d9771df454b3ef326828d6fcf84fe106f8428f8e8821698eab34360f4627b18",
+    "packages/recorder-vanilla/vite.config.ts": "f7516f1ad36c0cb4602f83e6557dd8de2256ca59ebab962edc2cca9dc6342f6e",
+    "tsconfig.base.json": "e26003046a967f9fc9c070014a68efade09fe44763147c178f6743aee820bb8b",
+    "tsconfig.json": "adacebb5391e70f6f55f562ad799d4df198f2fd334815c96f7f69b03d36fd771"
+  },
+  "toolchain": {
+    "node": "v25.6.1",
+    "npm": "11.9.0",
+    "lockfile_sha256": "bc2447740aac82a56d8dc65939c3d8710c7240fa2a2d45aba8b23afe472b82ef",
+    "commands": [
+      "npm ci",
+      "npm run typecheck",
+      "npm run test",
+      "npm run build"
+    ]
+  },
+  "assets": {
+    "videowhisper-recorder.browser.js": {
+      "sha256": "f66e1d30a7146ff18a4b9a10f80e1854b1c09c89fdd7f4506d0cdef5b2787228",
+      "bytes": 243145
+    },
+    "videowhisper-recorder.css": {
+      "sha256": "a9c1d7f6230d11ff543da8e7fdf52e2cecadb8bd9ca2761ab3900e0aff00acbc",
+      "bytes": 11307
+    }
+  },
+  "production_transform": "Strip only sourceMappingURL and retain one final newline. Copy matching CSS unchanged. No Pro implementation, dependencies or source maps bundled.",
+  "free_contract": {
+    "normal_seconds": 300,
+    "screen_seconds": 60,
+    "max_bytes": 104857600,
+    "max_accepted_items": 1,
+    "stricter_host_limits": true,
+    "repeated_captures": true
+  }
+}

@@ -3,7 +3,7 @@
 Plugin Name: Webcam Microphone Screen Recorder - Media Capture
 Plugin URI: https://consult.videowhisper.com
 Description: <strong>Webcam Microphone Screen Recorder - Media Capture</strong> allows WordPress authors to record and insert video/audio recordings or webcam/screen shots in their posts. Integrates with Media Gallery and frontend plugins like VideoShareVOD, MicroPayments for advanced video management, access control including paid access and membership.
-Version: 3.4.5
+Version: 3.5.0
 Requires PHP: 8.2
 Requires at least: 6.9
 Author: VideoWhisper.com
@@ -22,7 +22,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once plugin_dir_path( __FILE__ ) . '/inc/options.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/h5videochat.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/browser-recorder.php';
+require_once plugin_dir_path( __FILE__ ) . '/inc/class-recorder-assets.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/media-capture-admin.php';
+require_once plugin_dir_path( __FILE__ ) . '/inc/class-creator-media.php';
+require_once plugin_dir_path( __FILE__ ) . '/inc/class-creator-onboarding.php';
 
 use VideoWhisper\Recorder;
 
@@ -179,6 +182,8 @@ if ( class_exists( 'VWvideoPosts' ) ) {
 
 // Actions and Filters
 if ( isset( $vw_video_posts ) ) {
+	VideoWhisper\Recorder\Creator_Media::boot();
+	VideoWhisper\Recorder\Creator_Onboarding::register();
 	add_action( 'plugins_loaded', array( $vw_video_posts, 'plugins_loaded' ) );
 	add_action( 'admin_menu', array( $vw_video_posts, 'admin_menu' ) );
 	add_action( 'admin_bar_menu', array( $vw_video_posts, 'admin_bar_menu' ), 90 );

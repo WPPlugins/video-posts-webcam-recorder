@@ -97,6 +97,7 @@ trait BrowserRecorder {
 				'target'     => '#' . $instance_id,
 				'mode'       => $mode,
 				'renderMode' => 'button',
+				'limits' => array( 'maxBytes' => min( 104857600, wp_max_upload_size() ) ),
 				'ui'         => array( 'launchLabel' => self::browser_recorder_launch_label( $mode ), 'skipPreparation' => $direct_preview ),
 				'upload'     => array(
 					'enabled'    => true,
@@ -162,10 +163,11 @@ trait BrowserRecorder {
 	}
 
 	static function enqueue_browser_recorder_assets() {
-		$base = plugin_dir_url( dirname( __FILE__ ) ) . 'recorder/';
-		$assets = plugin_dir_path( dirname( __FILE__ ) ) . 'recorder/';
-		wp_enqueue_style( 'vw-browser-recorder', $base . 'videowhisper-recorder.css', array(), (string) filemtime( $assets . 'videowhisper-recorder.css' ) );
-		wp_enqueue_script( 'vw-browser-recorder', $base . 'videowhisper-recorder.browser.js', array(), (string) filemtime( $assets . 'videowhisper-recorder.browser.js' ), true );
+		$selection = App_Assets::select();
+		$app = $selection['assets'];
+		wp_enqueue_style( 'vw-browser-recorder', $app['style_url'], array(), $app['version'] );
+		wp_enqueue_script( 'vw-browser-recorder', $app['script_url'], array(), $app['version'], true );
+		App_Assets::enqueued( $selection );
 	}
 
 	static function browser_recorder_mount_script( $instance_id, $config ) {
@@ -174,6 +176,12 @@ trait BrowserRecorder {
 	}
 
 	static function browser_recorder_upload( $request ) {
+		// Only the new explicit authenticated workflow bypasses legacy VOD import.
+		$raw = $request->get_param( 'metadata' );
+		$metadata = is_string( $raw ) && strlen( $raw ) <= 65536 ? json_decode( $raw, true ) : null;
+		if ( is_array( $metadata ) && is_array( $metadata['uploadMetadata'] ?? null ) && array_key_exists( 'creatorWorkflow', $metadata['uploadMetadata'] ) ) {
+			return \VideoWhisper\Recorder\Creator_Media::recording_upload( $request );
+		}
 		if ( ! self::browser_recorder_access_allowed() ) {
 			return new \WP_Error( 'vw_recorder_forbidden', __( 'You are not allowed to record here.', 'video-posts-webcam-recorder' ), array( 'status' => 403 ) );
 		}

@@ -170,6 +170,7 @@ trait MediaCaptureAdmin {
 				'launchLabel'     => self::browser_recorder_launch_label( $mode ),
 				'skipPreparation' => true,
 			),
+			'limits' => array( 'maxBytes' => min( 104857600, wp_max_upload_size() ) ),
 			'upload'     => array(
 				'enabled'        => true,
 				'endpoint'       => esc_url_raw( rest_url( 'videowhisper-recorder/v1/posts-upload' ) ),

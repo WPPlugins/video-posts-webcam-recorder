@@ -31,6 +31,18 @@ Create video, audio, screen recordings, photos and screenshots directly in WordP
 * Flexible Embedding: Use the selected-app shortcode in admin workflows, posts, forms, paid-content and reaction-recording integrations.
 * Modern Browser Capture: Uses standard browser media APIs without requiring a streaming server or additional end-user software.
 
+= Quick setup and creator workspace =
+
+Open Media Capture > Quick setup for enabled capture modes, Media Library integration, standalone WordPress destinations and review/direct publication presets. Preview shows the concrete changes; Save applies only those settings. Advanced settings and optional Video Share VOD, Picture Gallery, MicroPayments and comment-recording integrations are linked from the same screen. No plugin is installed or activated automatically.
+
+Use `[videowhisper_creator_media]` for a signed-in creator workspace with file upload, webcam video, microphone audio, screen recording, webcam photos and screenshots. The enabled capture modes and existing recorder access policy still apply, and Media Library upload permission is required. Optional destinations use their native content models and permissions: video in Video Share VOD, images in Picture Gallery, audio downloads in MicroPayments. Standalone WordPress post destinations remain available when enabled.
+
+Review is the default. Accepting a capture retains the original in Media Library; Save draft sends it to the selected native editor. In explicitly selected direct mode, accepting a capture can also save and publish when the destination is ready and the creator has native publication permission. File uploads still require the save button. Direct mode does not grant permissions, change prices or approve public samples.
+
+A source has one durable destination. The first saved destination, title, description and publication mode remain attached to that attempt; retries check for the existing item without automatically creating or publishing again. An unfinished attempt remains available for manual review. Existing recorder shortcodes, editor capture and legacy VOD import settings retain their behavior. The new creator workspace does not invoke that legacy auto-import path.
+
+The shared workspace accepts permitted video, audio and image files up to the smaller of 100 MB and the site's upload limit. WordPress and network file-type settings still apply. Images are checked before metadata generation. Originals are retained, and destination plugins manage their own copies. Media Library files and ordinary WordPress post media are not protected paid storage; review the destination's delivery and access configuration before selling private content.
+
 = Browser Recorder = 
 * Available from the WordPress dashboard and with a shortcode in posts, pages and custom workflows.
 * Captures webcam video, microphone audio, screen recording, photo and screenshot media types.
@@ -89,18 +101,36 @@ Although recording does not involve special hosting requirements (except ability
 
 Note: Previous Flash recorder and functionality was removed as no longer supported by most browsers. Only HTML5 application and implemented features are supported.
 
+= Human-readable recorder source and builds =
+
+The bundled app is built from [the public recorder source](https://github.com/videowhisper/Webcam-Microphone-Screen-Recorder/tree/4ff2216f67972573f2a42e0f58b773a18d806ad3). It includes the dependency lock and build tools. From that revision run `npm ci`, `npm run typecheck` and `npm run build`; copy the browser IIFE and stylesheet as documented in `recorder/BUILD.txt`. The package's `recorder/build-manifest.json` records the exact source fingerprint, immutable revision, production transform and asset checksums. The public export contains the independently usable included app and no private extension implementation.
+
+= Recorder limits and installed extensions =
+
+The included recorder provides repeatable recording and upload functionality with a five-minute video/audio limit, a one-minute screen-recording limit, one accepted item per recorder instance, and a 100 MB app ceiling. Capture requests use up to a 640-pixel webcam long edge, 1280 by 720 screen video and a 1280-pixel photo/screenshot long edge; browsers retain final control of captured resolution. Lower site and network upload limits still apply. Accepted recordings can be saved without a subscription or license activation; there is no trial expiry or lifetime recording quota.
+
+Installed extensions can select a compatible local recorder app through the versioned `videowhisper_recorder_app_assets_v1` filter and observe `videowhisper_recorder_app_enqueued_v1`. The public contract and example are included in `recorder/EXTENSIONS.txt`. Invalid selections fall back to the bundled app. The content, upload and permission handlers remain owned by this plugin; an alternative app does not grant rights or bypass host limits. No private extension implementation or remote executable loader is included.
+
 == Screenshots ==
 1. Browser recorder: webcam video capture controls
 2. HTML5 Videochat recorder: video recording
 3. HTML5 Videochat recorder: audio recording
+4. Creator media workspace with uploads, video/audio capture, webcam photos, screenshots and native content destinations.
+5. Quick setup previews capture modes, Media Library and review/direct publishing choices before saving.
 
 == Frequently Asked Questions ==
 = Where do I report security bugs found in this plugin? =
 
-Please report security bugs found in the source code of the undefined plugin through the [Patchstack Vulnerability Disclosure  Program](https://patchstack.com/database/vdp/5aa606db-3fe8-41b6-9ade-ce2cc9e1398e). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
+Please report security bugs found in the source code of the Webcam Microphone Screen Recorder - Media Capture plugin through the [Patchstack Vulnerability Disclosure  Program](https://patchstack.com/database/vdp/5aa606db-3fe8-41b6-9ade-ce2cc9e1398e). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
 
 
 == Changelog ==
+
+= 3.5.0 =
+* Add a shared creator workspace for uploads, video, audio, webcam photos and screenshots, with native optional content destinations and standalone WordPress posts.
+* Add reviewed quick setup presets, a default review workflow and explicit permission-checked direct publication for new creator-media attempts.
+* Retain originals and one-source destination receipts so retries inspect the saved item instead of automatically creating or publishing another copy.
+* Rebuild the shared Free recorder app from the documented canonical source and publish matching build metadata.
 
 = 3.4.5 =
 * Fixed valid M4A audio uploads by matching WordPress's canonical MIME mapping while retaining core file verification and exact network extension policy.
@@ -181,3 +211,8 @@ Please report security bugs found in the source code of the undefined plugin thr
 * Record and embed video when writing post
 * Settings
 * Recordings list to delete recording files (if folder is accessible)
+
+== Upgrade Notice ==
+
+= 3.5.0 =
+New creator-media destinations default to review. Preview quick setup before saving; direct publication requires the explicit setting and native permission. Existing recorder shortcodes and media are retained.
