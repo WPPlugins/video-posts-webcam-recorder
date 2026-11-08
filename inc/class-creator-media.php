@@ -1,6 +1,7 @@
 <?php
 /** Authenticated creator intake, destination review and durable one-source handoff. */
 namespace VideoWhisper\Recorder;
+use VideoWhisper\Media\Private_Origin_V1 as Private_Origin;
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 final class Creator_Media {
@@ -11,12 +12,17 @@ final class Creator_Media {
 
 	public static function register() {
 		if ( self::$booted ) { return; } self::$booted = true;
+        add_action( 'init', array( __CLASS__, 'approval' ), 99 );
+        \VideoWhisper\Media\Jobs_V1::register( 'intake', array( __CLASS__, 'work' ) );
 		add_shortcode( 'videowhisper_creator_media', array( __CLASS__, 'render' ) );
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
 	}
 
+    public static function mode() { $o = \VWvideoPosts::getOptions(); return \VideoWhisper\Media\Approval_V1::mode( get_current_user_id(), 'direct' === ( $o['creatorPublishMode'] ?? '' ) ? 'direct' : 'review' ); }
+    public static function approval() { \VideoWhisper\Media\Approval_V1::register( 'wordpress-media', 'post', static function( $post ) { return self::wordpress_allowed(); }, static function( $post ) { return 'accepted' === ( get_post_meta( $post->ID, '_vwcm_wordpress_v1', true )['state'] ?? '' ); }, static function( $post ) { return metadata_exists( 'post', $post->ID, '_vwcm_wordpress_v1' ); }, array( __CLASS__, 'mode' ) ); }
+
 	public static function routes() {
-		foreach ( array( 'creator-upload' => 'upload', 'creator-prepare' => 'prepare', 'creator-finalize' => 'finalize' ) as $route => $method ) {
+		foreach ( array( 'creator-upload' => 'upload', 'creator-prepare' => 'prepare', 'creator-finalize' => 'finalize', 'creator-job' => 'job_status', 'creator-job-retry' => 'job_retry' ) as $route => $method ) {
 			register_rest_route( 'videowhisper-recorder/v1', '/' . $route, array( 'methods' => 'POST', 'callback' => array( __CLASS__, $method ), 'permission_callback' => array( __CLASS__, 'permission' ) ) );
 		}
 	}
@@ -102,6 +108,7 @@ final class Creator_Media {
 		$workflow = is_array( $metadata ) && is_array( $metadata['uploadMetadata'] ?? null ) ? $metadata['uploadMetadata'] : array();
 		$nonce = $workflow['creatorNonce'] ?? null;
 		if ( '1' !== ( $workflow['creatorWorkflow'] ?? null ) || ! is_string( $nonce ) || ! wp_verify_nonce( $nonce, 'vw_creator_capture_' . get_current_blog_id() . '_' . get_current_user_id() ) ) { return self::error( 'capture', 403 ); }
+		if ( isset( $workflow['storage'] ) ) { $request->set_param( 'storage', $workflow['storage'] ); $request->set_param( 'private_provider', $workflow['provider'] ?? '' ); }
 		return self::accept_upload( $request, 'recording' );
 	}
 
@@ -113,6 +120,9 @@ final class Creator_Media {
 		if ( ! is_array( $file ) || ! is_string( $file['tmp_name'] ?? null ) || ! is_string( $file['name'] ?? null ) || ! empty( $file['error'] ) || ! is_uploaded_file( $file['tmp_name'] ) ) { return self::error( 'upload' ); }
 		$media = self::inspect( $file['tmp_name'], $file['name'] );
 		if ( ! $media || is_multisite() && ! get_site_option( 'upload_space_check_disabled' ) && get_upload_space_available() < filesize( $file['tmp_name'] ) ) { return self::error( 'media' ); }
+		$storage = $request->get_param( 'storage' ) ?? 'standard';
+		if ( ! is_string( $storage ) || ! in_array( $storage, array( 'standard', 'private' ), true ) ) { return self::error(); }
+		if ( 'private' === $storage ) { return self::private_upload( $request, $file, $media, $source ); }
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		$upload = wp_handle_upload( $file, array( 'test_form' => false, 'mimes' => array( $media['ext'] => $media['upload_mime'] ) ) );
 		if ( ! is_array( $upload ) || ! empty( $upload['error'] ) ) { return self::error( 'upload' ); }
@@ -126,13 +136,48 @@ final class Creator_Media {
 		if ( false === update_post_meta( $id, self::SOURCE, $marker ) ) { return self::error( 'marker', 500 ); }
 		update_post_meta( $id, '_vw_recorder_integration', 'video-posts-webcam-recorder' );
 		if ( false === update_post_meta( $id, '_vw_recorder_owner', array( 'user_id' => get_current_user_id(), 'created' => time() ) ) ) { return self::error( 'owner', 500 ); }
-		return rest_ensure_response( array( 'attachment_id' => (int) $id, 'kind' => $media['kind'], 'source' => $source, 'uploadId' => (string) $id, 'status' => 'ready', 'metadata' => array( 'attachmentId' => (int) $id, 'creatorKind' => $media['kind'] ) ) );
+		return rest_ensure_response( array( 'attachment_id' => (int) $id, 'kind' => $media['kind'], 'source' => $source, 'uploadId' => (string) $id, 'status' => 'ready', 'metadata' => array( 'attachmentId' => (int) $id, 'creatorKind' => $media['kind'], 'previewUrl' => wp_get_attachment_url( $id ) ) ) );
+	}
+
+	/** A private request never falls back to public Media Library storage. */
+	private static function private_upload( $request, $file, $media, $source ) {
+		$provider = $request->get_param( 'private_provider' ); $registry = self::registry();
+        // Browser MIME hints can call audio WebM video. Upload review follows verified media,
+        // never changes private storage to public, and never auto-publishes an upload.
+        if ( Private_Origin::actor() && 'upload' === $source && is_string( $provider ) && in_array( $provider, array( 'paid-membership', 'video-share-vod' ), true ) && isset( $registry[ $provider ] ) && ! empty( $registry[ $provider ]['private_origin'] ) && $registry[ $provider ]['kind'] !== $media['kind'] ) {
+            $detected = 'audio' === $media['kind'] ? 'paid-membership' : ( 'video' === $media['kind'] ? 'video-share-vod' : '' );
+            if ( isset( $registry[ $detected ] ) && ! empty( $registry[ $detected ]['private_origin'] ) && $registry[ $detected ]['kind'] === $media['kind'] ) { $provider = $detected; }
+        }
+
+		if ( ! Private_Origin::actor() || ! is_string( $provider ) || ! isset( $registry[ $provider ] ) || empty( $registry[ $provider ]['private_origin'] ) || $registry[ $provider ]['kind'] !== $media['kind'] || ! in_array( $media['kind'], array( 'audio', 'video' ), true ) || ! Private_Origin::root() ) { return self::error( 'private', 400 ); }
+		$result = Private_Origin::locked( static function() use ( $file, $media, $source, $provider ) {
+			$directory = Private_Origin::scope( get_current_user_id(), true ); $need = filesize( $file['tmp_name'] ) * ( 'webm' === $media['ext'] ? 2 : 1 ) + 1048576;
+			if ( ! $directory || ! wp_is_writable( $directory ) || ! Private_Origin::capacity( $need ) ) { return false; }
+			$directory .= '/capture-' . wp_generate_uuid4(); if ( ! wp_mkdir_p( $directory ) || wp_normalize_path( (string) realpath( $directory ) ) !== $directory ) { return false; }
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+			$filter = static function( $value ) use ( $directory ) { return array( 'path' => $directory, 'basedir' => $directory, 'url' => '', 'baseurl' => '', 'subdir' => '', 'error' => false ); };
+			add_filter( 'upload_dir', $filter, PHP_INT_MAX );
+			try { $upload = wp_handle_upload( $file, array( 'test_form' => false, 'mimes' => array( $media['ext'] => $media['upload_mime'] ) ) ); }
+			finally { remove_filter( 'upload_dir', $filter, PHP_INT_MAX ); }
+			if ( ! is_array( $upload ) || ! empty( $upload['error'] ) || ! Private_Origin::file( $upload['file'] ?? '', get_current_user_id() ) ) { return false; }
+			$original = $upload['file']; $path = $original;
+            // Retain intake bytes unchanged; the durable worker prepares seekable copies.
+			$id = wp_insert_attachment( array( 'post_author' => get_current_user_id(), 'post_parent' => 0, 'post_status' => 'private', 'post_mime_type' => $media['mime'], 'post_title' => sanitize_file_name( pathinfo( $file['name'], PATHINFO_FILENAME ) ) ), $path, 0, true );
+			if ( is_wp_error( $id ) || ! $id || ! Private_Origin::bind( $id, $path, $media['kind'], $media['mime'], $provider, $original ) ) { return false; }
+			$root = Private_Origin::root();
+			$marker = array( 'schema' => 1, 'owner_id' => get_current_user_id(), 'blog_id' => get_current_blog_id(), 'attachment_id' => (int) $id, 'kind' => $media['kind'], 'source' => $source, 'storage' => 'private', 'provider' => $provider, 'root_id' => hash( 'sha256', $root ), 'file' => substr( $path, strlen( $root ) + 1 ), 'size' => filesize( $path ), 'sha256' => hash_file( 'sha256', $path ) );
+			if ( false === update_post_meta( $id, self::SOURCE, $marker ) ) { return false; }
+			update_post_meta( $id, '_vw_recorder_integration', 'video-posts-webcam-recorder' ); update_post_meta( $id, '_vw_recorder_owner', array( 'user_id' => get_current_user_id(), 'created' => time() ) );
+			wp_update_attachment_metadata( $id, array( 'filesize' => filesize( $path ) ) );
+			return array( 'attachment_id' => (int) $id, 'kind' => $media['kind'], 'source' => $source, 'storage' => 'private', 'provider' => $provider, 'preview_url' => wp_get_attachment_url( $id ), 'uploadId' => (string) $id, 'status' => 'ready', 'metadata' => array( 'attachmentId' => (int) $id, 'creatorKind' => $media['kind'], 'creatorStorage' => 'private', 'previewUrl' => wp_get_attachment_url( $id ) ) );
+		} );
+		return is_array( $result ) ? rest_ensure_response( $result ) : self::error( 'private', 409 );
 	}
 
 	public static function registry() {
 		$base = array(); $o = \VWvideoPosts::getOptions();
 		foreach ( array( 'video', 'audio', 'image' ) as $kind ) {
-			$base[ 'wordpress-' . $kind ] = array( 'label' => __( 'WordPress post', 'video-posts-webcam-recorder' ), 'kind' => $kind, 'post_type' => 'post', 'publish_mode' => 'direct' === ( $o['creatorPublishMode'] ?? 'review' ) ? 'direct' : 'review', 'allowed' => array( __CLASS__, 'wordpress_allowed' ), 'create' => array( __CLASS__, 'wordpress_create' ), 'resolve' => array( __CLASS__, 'wordpress_resolve' ), 'publish' => array( __CLASS__, 'wordpress_publish' ), 'settings_url' => admin_url( 'admin.php?page=recorder' ), 'upload_url' => '' );
+			$base[ 'wordpress-' . $kind ] = array( 'label' => __( 'WordPress post', 'video-posts-webcam-recorder' ), 'kind' => $kind, 'post_type' => 'post', 'publish_mode' => self::mode(), 'allowed' => array( __CLASS__, 'wordpress_allowed' ), 'create' => array( __CLASS__, 'wordpress_create' ), 'resolve' => array( __CLASS__, 'wordpress_resolve' ), 'publish' => array( __CLASS__, 'wordpress_publish' ), 'settings_url' => admin_url( 'admin.php?page=recorder' ), 'upload_url' => '' );
 		}
 		$raw = apply_filters( 'videowhisper_creator_media_providers_v1', $base ); $result = array();
 		foreach ( is_array( $raw ) ? $raw : array() as $id => $provider ) {
@@ -151,6 +196,11 @@ final class Creator_Media {
 	}
 
 	private static function source( $id ) {
+		if ( Private_Origin::marked( $id ) ) {
+			$s = Private_Origin::attachment( $id ); $r = get_post_meta( $id, self::SOURCE, true );
+			if ( ! $s || ! is_array( $r ) || 'private' !== ( $r['storage'] ?? '' ) || get_current_user_id() !== ( $r['owner_id'] ?? null ) || get_current_blog_id() !== ( $r['blog_id'] ?? null ) || (int) $id !== ( $r['attachment_id'] ?? null ) || $s['marker']['provider'] !== ( $r['provider'] ?? null ) || $s['marker']['kind'] !== ( $r['kind'] ?? null ) || ! is_string( $r['sha256'] ?? null ) || ! hash_equals( $r['sha256'], hash_file( 'sha256', $s['path'] ) ) ) { return false; }
+			return array( 'path' => $s['path'], 'marker' => $r );
+		}
 		$post = get_post( $id ); $record = get_post_meta( $id, self::SOURCE, true ); $root = self::upload_root();
 		if ( ! $post || 'attachment' !== $post->post_type || 'inherit' !== $post->post_status || $post->post_parent || (int) $post->post_author !== get_current_user_id() || ! current_user_can( 'edit_post', $id ) || ! is_array( $record ) || 1 !== ( $record['schema'] ?? null ) || get_current_user_id() !== ( $record['owner_id'] ?? null ) || get_current_blog_id() !== ( $record['blog_id'] ?? null ) || $id !== ( $record['attachment_id'] ?? null ) || ! in_array( $record['kind'] ?? null, array( 'video', 'audio', 'image' ), true ) || ! in_array( $record['source'] ?? null, array( 'upload', 'recording' ), true ) || ! $root || ! is_string( $record['file'] ?? null ) || ! is_string( $record['root_id'] ?? null ) || ! hash_equals( hash( 'sha256', $root['root'] ), $record['root_id'] ) ) { return false; }
 		$path = self::canonical( get_attached_file( $id, true ) );
@@ -166,11 +216,15 @@ final class Creator_Media {
 		}
 		$providers = self::registry(); $source = $id ? self::source( $id ) : false;
 		if ( ! $source || ! is_string( $provider_id ) || ! isset( $providers[ $provider_id ] ) || $providers[ $provider_id ]['kind'] !== $source['marker']['kind'] ) { return false; }
+		if ( 'private' === ( $source['marker']['storage'] ?? '' ) && $provider_id !== ( $source['marker']['provider'] ?? '' ) ) { return false; }
 		return array( 'source' => $source, 'provider_id' => $provider_id, 'provider' => $providers[ $provider_id ], 'context' => array( 'schema' => 1, 'owner_id' => get_current_user_id(), 'blog_id' => get_current_blog_id(), 'attachment_id' => $id, 'provider' => $provider_id, 'kind' => $source['marker']['kind'], 'source' => $source['marker']['source'], 'title' => sanitize_text_field( $title ), 'description' => sanitize_textarea_field( $description ) ) );
 	}
 
 	public static function prepare( $request ) {
 		$permission = self::permission( $request ); if ( true !== $permission ) { return $permission; }
+		$title = $request->get_param( 'title' ); if ( ! is_string( $title ) || '' === trim( $title ) ) { return new \WP_Error( 'vw_creator_title', __( 'Enter a title before saving this media.', 'video-posts-webcam-recorder' ), array( 'status' => 400 ) ); }
+		$id = self::id( $request->get_param( 'attachment_id' ) );
+
 		$input = self::input( $request ); if ( ! $input ) { return self::error(); }
 		$context = $input['context']; $context['token'] = wp_generate_uuid4(); $context['publish_mode'] = $input['provider']['publish_mode'];
 		$claim = array( 'schema' => 1, 'context' => $context, 'provider' => $input['provider_id'], 'post_type' => $input['provider']['post_type'], 'state' => 'prepared', 'created_at' => time() );
@@ -181,6 +235,7 @@ final class Creator_Media {
 	}
 
 	private static function claim_matches( $claim, $input ) {
+        if ( ! empty( $claim['privacy_erased'] ) || ! empty( $claim['details_minimized'] ) ) { return false; }
 		foreach ( array( 'title' => 200, 'description' => 4000 ) as $key => $limit ) {
 			$value = is_array( $claim['context'] ?? null ) ? $claim['context'][ $key ] ?? null : null;
 			if ( ! is_string( $value ) || str_contains( $value, chr( 0 ) ) || ( function_exists( 'mb_strlen' ) ? mb_strlen( $value ) : strlen( $value ) ) > $limit || wp_strip_all_tags( $value ) !== $value ) { return false; }
@@ -193,7 +248,7 @@ final class Creator_Media {
 	private static function native_result( $result, $claim ) {
 		$id = is_array( $result ) ? self::id( $result['post_id'] ?? null ) : 0; $post = $id ? get_post( $id ) : null;
 		if ( ! $post || (int) $post->post_author !== get_current_user_id() || ! current_user_can( 'edit_post', $id ) || $post->post_type !== $claim['post_type'] || ! in_array( $post->post_status, array( 'draft', 'pending', 'private', 'publish' ), true ) || get_post_meta( $id, '_vw_creator_media_token', true ) !== $claim['context']['token'] || self::id( get_post_meta( $id, '_vw_creator_media_attachment', true ) ) !== $claim['context']['attachment_id'] ) { return false; }
-		return array( 'post_id' => $id, 'post_type' => $post->post_type, 'status' => $post->post_status, 'edit_url' => self::link( $result['edit_url'] ?? '' ) ?: self::link( get_edit_post_link( $id, 'raw' ) ), 'view_url' => self::link( 'publish' === $post->post_status ? get_permalink( $post ) : get_preview_post_link( $post ) ), 'ready' => true === ( $result['ready'] ?? false ) );
+		return array( 'post_id' => $id, 'post_type' => $post->post_type, 'status' => $post->post_status, 'edit_url' => self::link( $result['edit_url'] ?? '' ) ?: self::link( get_edit_post_link( $id, 'raw' ) ), 'view_url' => self::link( 'publish' === $post->post_status ? get_permalink( $post ) : get_preview_post_link( $post ) ), 'ready' => true === ( $result['ready'] ?? false ), 'storage' => ( Private_Origin::marked( $claim['context']['attachment_id'] ) && ( Private_Origin::file( get_post_meta( $id, 'video-source-file', true ), (int) $post->post_author ) || Private_Origin::file( get_post_meta( $id, 'download-source-file', true ), (int) $post->post_author ) ) ) ? 'private' : 'standard' );
 	}
 
 	private static function link( $url ) {
@@ -219,7 +274,22 @@ final class Creator_Media {
 		$input = self::input( $request ); if ( ! $input ) { return self::error(); }
 		$key = self::claim_key( $input['context']['attachment_id'] ); $claim = get_option( $key );
 		if ( ! self::claim_matches( $claim, $input ) ) { return self::error( 'claim', 409 ); }
-		$context = $claim['context'];
+        if ( Private_Origin::marked( $input['context']['attachment_id'] ) ) {
+            $fingerprint = self::fingerprint( $input['context']['attachment_id'] ); if ( ! $fingerprint ) { return self::error( 'source', 409 ); }
+            $job = \VideoWhisper\Media\Jobs_V1::enqueue( 'intake', array( 'attachment_id' => $input['context']['attachment_id'], 'claim_token' => $claim['context']['token'], 'fingerprint' => $fingerprint ), get_current_user_id(), 0, $claim['context']['token'] );
+            return is_wp_error( $job ) ? self::error( 'job', 409 ) : rest_ensure_response( array( 'job' => self::safe_job( $job ), 'message' => __( 'Saved for background preparation. Your original is retained privately. Check the preparation status before sending another copy.', 'video-posts-webcam-recorder' ) ) );
+        }
+        return self::dispatch( $input, $claim );
+    }
+    private static function save_claim( $key, $before, $after ) {
+        global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Compare the exact durable claim; a concurrent privacy request must not be overwritten or resurrected.
+        $saved = 1 === $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value=%s WHERE option_name=%s AND BINARY option_value=BINARY %s", maybe_serialize( $after ), $key, maybe_serialize( $before ) ) );
+        wp_cache_delete( $key, 'options' ); wp_cache_delete( 'alloptions', 'options' ); return $saved;
+    }
+    private static function dispatch( $input, $claim, $job = null ) {
+        $key = self::claim_key( $input['context']['attachment_id'] );
+        $context = $claim['context'];
 		// Irreversible first-dispatch gate: retry only resolves, with no expiry,
 		// automatic takeover, second create or repeated publication callback.
 		$first = add_option( $key . '_started', array( 'token' => $context['token'], 'started_at' => time() ), '', false );
@@ -229,23 +299,70 @@ final class Creator_Media {
 			$result = self::review_result( $resolved, $claim );
 			return self::response( $result, true, ! $result || is_wp_error( $resolved ) || ! $result['ready'] );
 		}
-		$claim['state'] = 'creating'; update_option( $key, $claim, false );
+		$before_claim = $claim; $claim['state'] = 'creating'; if ( ! self::save_claim( $key, $before_claim, $claim ) ) { return self::response( null, true, true ); }
 		try { $created = call_user_func( $input['provider']['create'], $context['attachment_id'], $context ); }
 		catch ( \Throwable $error ) { $created = null; }
 		$result = self::review_result( $created, $claim ); $manual = ! $result || is_wp_error( $created ) || ! $result['ready'];
 		if ( $result && ! $manual && $result['ready'] && 'draft' === $result['status'] && 'direct' === $context['publish_mode'] ) {
+            if ( $job && ! \VideoWhisper\Media\Jobs_V1::checkpoint( $job, array( $context['attachment_id'], $result['post_id'] ) ) ) { return self::response( $result, false, true ); }
+            $latest_claim = get_option( $key ); if ( ! is_array( $latest_claim ) || ! empty( $latest_claim['privacy_erased'] ) || ! empty( $latest_claim['details_minimized'] ) ) { return self::response( $result, false, true ); }
 			$current = self::registry(); $type = get_post_type_object( $result['post_type'] );
 			if ( isset( $current[ $claim['provider'] ] ) && 'direct' === $current[ $claim['provider'] ]['publish_mode'] && $type && is_string( $type->cap->publish_posts ?? null ) && current_user_can( $type->cap->publish_posts ) ) {
-				$claim['publish_attempted'] = true; update_option( $key, $claim, false );
+				$before_claim = $claim; $claim['publish_attempted'] = true; if ( ! self::save_claim( $key, $before_claim, $claim ) ) { return self::response( $result, true, true ); }
 				try { $published = call_user_func( $current[ $claim['provider'] ]['publish'], $result['post_id'], $context ); }
 				catch ( \Throwable $error ) { $published = null; }
 				$result = self::review_result( $published, $claim ) ?: self::native_result( $result, $claim );
 				$manual = is_wp_error( $published ) || ! $result;
 			}
 		}
-		$claim['state'] = $manual ? 'manual' : 'saved'; $claim['post_id'] = $result['post_id'] ?? 0; $claim['finished_at'] = time(); if ( ! update_option( $key, $claim, false ) ) { $manual = true; }
+		$before_claim = $claim; $claim['state'] = $manual ? 'manual' : 'saved'; $claim['post_id'] = $result['post_id'] ?? 0; $claim['finished_at'] = time(); if ( ! self::save_claim( $key, $before_claim, $claim ) ) { $manual = true; }
 		return self::response( $result, false, $manual );
 	}
+
+    private static function fingerprint( $id ) {
+        $source = self::source( $id ); $s = Private_Origin::attachment( $id ); if ( ! $source || ! $s ) { return false; }
+        $path = isset( $s['marker']['retained_original'] ) ? Private_Origin::file( Private_Origin::root() . '/' . $s['marker']['retained_original'], get_current_user_id() ) : $s['path'];
+        return $path ? hash( 'sha256', wp_json_encode( array( get_current_blog_id(), get_current_user_id(), $id, $s['marker']['kind'], $s['marker']['provider'], $path, filesize( $path ), hash_file( 'sha256', $path ) ) ) ) : false;
+    }
+    public static function work( $job ) {
+        $payload = $job['payload']; $id = $payload['attachment_id'] ?? 0; $claim = get_option( self::claim_key( $id ) );
+        $source = self::source( $id ); $providers = self::registry(); $provider = is_array( $claim ) ? $providers[ $claim['provider'] ?? '' ] ?? null : null;
+        if ( ! self::allowed() || get_current_user_id() !== $job['owner_id'] || ! $provider || ! $source || ! is_string( $payload['fingerprint'] ?? null ) || ! hash_equals( $payload['fingerprint'], (string) self::fingerprint( $id ) ) || ( $payload['claim_token'] ?? null ) !== ( $claim['context']['token'] ?? null ) ) { return new \WP_Error( 'source_or_permission' ); }
+        if ( ! Private_Origin::prepare_attachment( $id ) ) { return new \WP_Error( 'preparation' ); }
+        if ( ! \VideoWhisper\Media\Jobs_V1::checkpoint( $job, array( $id ) ) || ! self::allowed() ) { return new \WP_Error( 'permission' ); }
+        $claim = get_option( self::claim_key( $id ) );
+        if ( ! is_array( $claim ) || ! empty( $claim['privacy_erased'] ) || ! empty( $claim['details_minimized'] ) ) { return new \WP_Error( 'privacy' ); }
+        $providers = self::registry(); $provider = $providers[ $claim['provider'] ] ?? null; if ( ! $provider ) { return new \WP_Error( 'permission' ); }
+        $source = self::source( $id ); if ( ! $source || ! hash_equals( $payload['fingerprint'], (string) self::fingerprint( $id ) ) ) { return new \WP_Error( 'changed_source' ); }
+        $input = array( 'source' => $source, 'provider_id' => $claim['provider'], 'provider' => $provider, 'context' => $claim['context'] );
+        if ( ! self::claim_matches( $claim, $input ) ) { return new \WP_Error( 'claim' ); }
+        $response = self::dispatch( $input, $claim, $job ); $data = $response instanceof \WP_REST_Response ? $response->get_data() : null;
+        if ( ! is_array( $data ) || ! is_array( $data['result'] ?? null ) || ! empty( $data['manual_review'] ) || empty( $data['result']['ready'] ) ) { return new \WP_Error( 'native_review', '', array( 'post_id' => (int) ( $data['result']['post_id'] ?? 0 ) ) ); }
+        return array( 'post_id' => $data['result']['post_id'], 'response' => $data );
+    }
+    private static function safe_job( $job ) {
+        $claim_title = get_option( self::claim_key( $job['payload']['attachment_id'] ?? 0 ) );
+        $safe = array( 'title' => is_array( $claim_title ) && is_string( $claim_title['context']['title'] ?? null ) ? wp_strip_all_tags( $claim_title['context']['title'] ) : '', 'id' => $job['id'], 'state' => $job['state'], 'revision' => $job['revision'], 'retryable' => 'failed' === $job['state'] && get_current_user_id() === $job['actor_id'] );
+        if ( 'complete' === $job['state'] && ! empty( $job['result']['response'] ) ) {
+            $claim = get_option( self::claim_key( $job['payload']['attachment_id'] ?? 0 ) ); $providers = self::registry();
+            if ( is_array( $claim ) && isset( $providers[ $claim['provider'] ?? '' ] ) ) { $result = self::native_result( $job['result']['response']['result'] ?? null, $claim ); if ( $result ) { $safe['response'] = array( 'result' => $result, 'manual_review' => false ); } }
+        }
+        if ( 'failed' === $job['state'] && $job['post_id'] && is_array( $claim_title ) ) { $result = self::native_result( array( 'post_id' => $job['post_id'], 'ready' => false ), $claim_title ); if ( $result ) { $safe['response'] = array( 'result' => $result, 'manual_review' => true ); } }
+        if ( 'retained' === $job['state'] && $job['post_id'] && current_user_can( 'read_post', $job['post_id'] ) && current_user_can( 'edit_post', $job['post_id'] ) ) { $safe['item_url'] = self::link( get_edit_post_link( $job['post_id'], 'raw' ) ); $safe['title'] = wp_strip_all_tags( get_the_title( $job['post_id'] ) ); }
+        return $safe;
+    }
+    public static function job_status( $request ) {
+        $permission = self::permission( $request ); if ( true !== $permission ) { return $permission; }
+        $job = \VideoWhisper\Media\Jobs_V1::get( self::id( $request->get_param( 'job_id' ) ) );
+        if ( ! $job || 'intake' !== $job['kind'] || get_current_user_id() !== $job['owner_id'] || ! \VideoWhisper\Media\Jobs_V1::can_view( $job ) ) { return self::error( 'permission', 403 ); }
+        return rest_ensure_response( array( 'job' => self::safe_job( $job ) ) );
+    }
+    public static function job_retry( $request ) {
+        $status = self::job_status( $request ); if ( is_wp_error( $status ) ) { return $status; }
+        $safe = $status->get_data()['job']; $revision = $request->get_param( 'revision' );
+        if ( ! is_string( $revision ) || ! hash_equals( $safe['revision'], $revision ) || true !== \VideoWhisper\Media\Jobs_V1::retry( $safe['id'] ) ) { return self::error( 'stale', 409 ); }
+        return self::job_status( $request );
+    }
 
 	private static function wordpress_context( $id, $context ) {
 		if ( ! self::wordpress_allowed() || ! is_array( $context ) || 1 !== ( $context['schema'] ?? null ) || get_current_user_id() !== ( $context['owner_id'] ?? null ) || get_current_blog_id() !== ( $context['blog_id'] ?? null ) || self::id( $id ) !== ( $context['attachment_id'] ?? null ) || ! is_string( $context['token'] ?? null ) || ! preg_match( '/\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/', $context['token'] ) || ! in_array( $context['kind'] ?? null, array( 'video', 'audio', 'image' ), true ) || ! in_array( $context['source'] ?? null, array( 'upload', 'recording' ), true ) || ! in_array( $context['publish_mode'] ?? null, array( 'review', 'direct' ), true ) ) { return false; }
@@ -302,7 +419,7 @@ final class Creator_Media {
 		$attachment = is_array( $context ) ? $context['attachment_id'] ?? 0 : 0;
 		$result = self::wordpress_resolve( $attachment, $context ); $o = \VWvideoPosts::getOptions(); $type = get_post_type_object( 'post' );
 		if ( ! is_array( $result ) || self::id( $post_id ) !== $result['post_id'] ) { return self::error(); }
-		if ( 'direct' !== $context['publish_mode'] || 'direct' !== ( $o['creatorPublishMode'] ?? 'review' ) || ! $type || ! current_user_can( $type->cap->publish_posts ) || ! in_array( $result['status'], array( 'draft', 'publish' ), true ) ) { return self::wordpress_review( $result['post_id'], $context ); }
+		if ( 'direct' !== $context['publish_mode'] || 'direct' !== self::mode() || ! $type || ! current_user_can( $type->cap->publish_posts ) || ! in_array( $result['status'], array( 'draft', 'publish' ), true ) ) { return self::wordpress_review( $result['post_id'], $context ); }
 		if ( 'draft' === $result['status'] && is_wp_error( wp_update_post( array( 'ID' => $result['post_id'], 'post_status' => 'publish' ), true ) ) ) { return self::wordpress_review( $result['post_id'], $context ); }
 		return self::wordpress_resolve( $attachment, $context );
 	}
@@ -325,21 +442,38 @@ final class Creator_Media {
 		foreach ( array( false, true ) as $fallback ) {
 			foreach ( $registry as $id => $provider ) {
 				if ( str_starts_with( $id, 'wordpress-' ) !== $fallback ) { continue; }
-				$providers[] = array( 'id' => $id, 'label' => wp_strip_all_tags( $provider['label'] ), 'kind' => $provider['kind'], 'publish_mode' => $provider['publish_mode'] );
+				$providers[] = array( 'id' => $id, 'label' => wp_strip_all_tags( $provider['label'] ), 'kind' => $provider['kind'], 'publish_mode' => $provider['publish_mode'], 'private_origin' => ! empty( $provider['private_origin'] ) && in_array( $id, array( 'video-share-vod', 'paid-membership' ), true ) );
 			}
 		}
+		usort( $providers, static function( $a, $b ) { $order = array( 'video-share-vod' => 0, 'paid-membership' => 1, 'picture-gallery' => 2 ); return ( $order[ $a['id'] ] ?? 10 ) <=> ( $order[ $b['id'] ] ?? 10 ); } );
 		if ( ! $providers ) { return '<p>' . esc_html__( 'No destination is available with your current content permissions.', 'video-posts-webcam-recorder' ) . '</p>'; }
+		if ( is_callable( array( '\\VWvideoShare', 'enqueueUI' ) ) ) { \VWvideoShare::enqueueUI(); } elseif ( is_callable( array( '\\VWpaidMembership', 'enqueueUI' ) ) ) { \VWpaidMembership::enqueueUI(); } else { \VWvideoPosts::enqueueUI(); }
 		\VWvideoPosts::enqueue_browser_recorder_assets();
 		$base = plugin_dir_url( dirname( __FILE__ ) ) . 'scripts/'; $folder = dirname( __DIR__ ) . '/scripts/';
-		wp_enqueue_script( 'vw-creator-media', $base . 'creator-media.js', array( 'vw-browser-recorder' ), (string) filemtime( $folder . 'creator-media.js' ), true );
-		wp_enqueue_style( 'vw-creator-media', $base . 'creator-media.css', array( 'vw-browser-recorder' ), (string) filemtime( $folder . 'creator-media.css' ) );
+		wp_enqueue_script( 'vw-creator-media', $base . 'creator-media.js', array( 'vw-browser-recorder' ), substr( hash_file( 'sha256', $folder . 'creator-media.js' ), 0, 12 ), true );
+		wp_enqueue_style( 'vw-creator-media', $base . 'creator-media.css', array( 'vw-browser-recorder' ), substr( hash_file( 'sha256', $folder . 'creator-media.css' ), 0, 12 ) );
 		$labels = array(
 			'upload' => __( 'Upload', 'video-posts-webcam-recorder' ),
+			'addStep' => __( 'Add media', 'video-posts-webcam-recorder' ), 'reviewMedia' => __( 'Review media', 'video-posts-webcam-recorder' ), 'reviewStep' => __( 'Review', 'video-posts-webcam-recorder' ), 'saveStep' => __( 'Save', 'video-posts-webcam-recorder' ),
+			'storage' => __( 'File storage', 'video-posts-webcam-recorder' ), 'standard' => __( 'Standard storage', 'video-posts-webcam-recorder' ), 'private' => __( 'Private originals', 'video-posts-webcam-recorder' ),
+			'jobWaiting' => __( 'Saved for background preparation. You can leave this page and return to the preparation list.', 'video-posts-webcam-recorder' ),
+            'jobRetained' => __( 'Workflow details minimized. Originals and saved items are retained. Use the item editor for further review.', 'video-posts-webcam-recorder' ),
+            'jobQueued' => __( 'Waiting for preparation', 'video-posts-webcam-recorder' ),
+            'jobProcessing' => __( 'Preparing', 'video-posts-webcam-recorder' ),
+            'jobReady' => __( 'Ready for review', 'video-posts-webcam-recorder' ),
+            'jobFailed' => __( 'Preparation needs attention. Your original is retained privately. Review the hosting configuration and permissions, then retry.', 'video-posts-webcam-recorder' ),
+            'jobCheck' => __( 'Check preparation', 'video-posts-webcam-recorder' ),
+            'jobRetry' => __( 'Retry preparation', 'video-posts-webcam-recorder' ),
+            'jobsTitle' => __( 'Preparation', 'video-posts-webcam-recorder' ),
+            'privateNotice' => __( 'New video and audio originals stay outside the web root. Playback uses the destination’s current access checks; public samples require separate approval.', 'video-posts-webcam-recorder' ),
+			'standardNotice' => __( 'Standard storage can expose an original file by its URL. Paid access on the item page does not make that URL private.', 'video-posts-webcam-recorder' ),
+			'privateUnavailable' => __( 'Private originals are not available for this content type or hosting setup. Choose standard storage explicitly or ask an administrator to review private storage.', 'video-posts-webcam-recorder' ),
+			'needsProcessing' => __( 'The original is saved. Playback needs processing before publication; open the destination editor for review.', 'video-posts-webcam-recorder' ),
 			'file' => __( 'Choose a video, audio file or picture', 'video-posts-webcam-recorder' ),
 			'uploadReview' => __( 'Upload for review', 'video-posts-webcam-recorder' ),
 			'title' => __( 'Title', 'video-posts-webcam-recorder' ),
 			'description' => __( 'Description', 'video-posts-webcam-recorder' ),
-			'destination' => __( 'Destination', 'video-posts-webcam-recorder' ),
+			'destination' => __( 'Content type', 'video-posts-webcam-recorder' ),
 			'save' => __( 'Save draft', 'video-posts-webcam-recorder' ),
 			'directSave' => __( 'Save and publish when permitted', 'video-posts-webcam-recorder' ),
 			'check' => __( 'Check the saved item', 'video-posts-webcam-recorder' ),
@@ -351,10 +485,11 @@ final class Creator_Media {
 			'failed' => __( 'This action needs review. Check Media Library or the saved item before sending another copy.', 'video-posts-webcam-recorder' ),
 			'changed' => __( 'The destination settings changed. Review the publication notice and choose the save button again.', 'video-posts-webcam-recorder' ),
 			'locked' => __( 'This media already has a destination. Its first saved title, description and review mode are retained.', 'video-posts-webcam-recorder' ),
-			'edit' => __( 'Open destination editor', 'video-posts-webcam-recorder' ),
+			'edit' => __( 'Edit details and access', 'video-posts-webcam-recorder' ),
 			'view' => __( 'Preview item', 'video-posts-webcam-recorder' ),
 			'published' => __( 'Published item', 'video-posts-webcam-recorder' ),
 			'draft' => __( 'Draft saved for review', 'video-posts-webcam-recorder' ),
+			'titleRequired' => __( 'Enter a title before saving this media.', 'video-posts-webcam-recorder' ),
 			'missing' => __( 'Choose a file or accept a recording first.', 'video-posts-webcam-recorder' ),
 			'format' => __( 'Use a permitted video, audio or image file up to the displayed upload limit.', 'video-posts-webcam-recorder' ),
 			'empty' => __( 'No destination is available for this media type.', 'video-posts-webcam-recorder' ),
@@ -365,12 +500,12 @@ final class Creator_Media {
 			'screen' => __( 'Record screen', 'video-posts-webcam-recorder' ),
 			'screen-microphone' => __( 'Record screen with microphone', 'video-posts-webcam-recorder' ),
 		);
-		$config = array( 'providers' => $providers, 'modes' => \VWvideoPosts::browser_recorder_enabled_modes( \VWvideoPosts::getOptions() ), 'nonce' => wp_create_nonce( 'wp_rest' ), 'captureNonce' => wp_create_nonce( 'vw_creator_capture_' . get_current_blog_id() . '_' . get_current_user_id() ), 'upload' => rest_url( 'videowhisper-recorder/v1/creator-upload' ), 'prepare' => rest_url( 'videowhisper-recorder/v1/creator-prepare' ), 'finalize' => rest_url( 'videowhisper-recorder/v1/creator-finalize' ), 'capture' => rest_url( 'videowhisper-recorder/v1/posts-upload' ), 'maxBytes' => min( self::MAX_BYTES, wp_max_upload_size() ), 'directPreview' => \VWvideoPosts::browser_recorder_direct_preview( '', \VWvideoPosts::getOptions() ), 'labels' => $labels );
+		$config = array( 'jobs' => array_map( array( __CLASS__, 'safe_job' ), array_values( array_filter( \VideoWhisper\Media\Jobs_V1::list_jobs( get_current_user_id() ), static function( $job ) { return 'intake' === $job['kind']; } ) ) ), 'privateReady' => (bool) Private_Origin::root(), 'providers' => $providers, 'modes' => \VWvideoPosts::browser_recorder_enabled_modes( \VWvideoPosts::getOptions() ), 'nonce' => wp_create_nonce( 'wp_rest' ), 'captureNonce' => wp_create_nonce( 'vw_creator_capture_' . get_current_blog_id() . '_' . get_current_user_id() ), 'upload' => rest_url( 'videowhisper-recorder/v1/creator-upload' ), 'prepare' => rest_url( 'videowhisper-recorder/v1/creator-prepare' ), 'finalize' => rest_url( 'videowhisper-recorder/v1/creator-finalize' ), 'job' => rest_url( 'videowhisper-recorder/v1/creator-job' ), 'jobRetry' => rest_url( 'videowhisper-recorder/v1/creator-job-retry' ), 'capture' => rest_url( 'videowhisper-recorder/v1/posts-upload' ), 'maxBytes' => min( self::MAX_BYTES, wp_max_upload_size() ), 'directPreview' => \VWvideoPosts::browser_recorder_direct_preview( '', \VWvideoPosts::getOptions() ), 'labels' => $labels );
 		$html = '<section class="vw-creator-media" data-creator-media="' . esc_attr( wp_json_encode( $config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) ) . '">';
-		$html .= '<h3>' . esc_html__( 'Add creator media', 'video-posts-webcam-recorder' ) . '</h3><p>' . esc_html__( 'Upload or capture, review your destination, then continue in its native content editor. This workflow does not set prices or change access.', 'video-posts-webcam-recorder' ) . '</p>';
-		$html .= '<p>' . esc_html__( 'Media Library storage does not add paid-media protection. Review your site delivery settings before uploading private media.', 'video-posts-webcam-recorder' ) . '</p>';
-		/* translators: %s: maximum upload size such as 100 MB. */
-		$html .= '<p>' . esc_html( sprintf( __( 'Maximum source size: %s. Original files are retained in Media Library.', 'video-posts-webcam-recorder' ), size_format( $config['maxBytes'] ) ) ) . '</p><div class="vwcm-app"></div>';
+		$html .= '<h3><i class="photo video icon" aria-hidden="true"></i>' . esc_html__( 'Add creator media', 'video-posts-webcam-recorder' ) . '</h3><p>' . esc_html__( 'Upload or record, review the media, then save it. Set its price and audience in the destination editor.', 'video-posts-webcam-recorder' ) . '</p>';
+		$html .= '<p>' . esc_html__( 'Choose your file storage before uploading or accepting a recording. Existing files are not moved by this choice.', 'video-posts-webcam-recorder' ) . '</p>';
+		/* translators: %1$s: maximum upload size such as 100 MB. */
+		$html .= '<p>' . esc_html( sprintf( __( 'Maximum source size: %1$s. Originals are retained in the storage you select.', 'video-posts-webcam-recorder' ), size_format( $config['maxBytes'] ) ) ) . '</p><div class="vwcm-app"></div>';
 		$html .= '<p><a href="' . esc_url( admin_url( 'upload.php' ) ) . '">' . esc_html__( 'Open Media Library', 'video-posts-webcam-recorder' ) . '</a></p></section>';
 		return $html;
 	}

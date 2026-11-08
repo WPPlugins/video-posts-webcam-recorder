@@ -13,9 +13,16 @@ Requires PHP: 8.2
 Tested up to: 7.1
 Stable tag: trunk
 
-Record webcam, microphone, and screen capture in WordPress; save media to the Media Library and optionally publish on Video Share VOD.
+Record video, audio, photos and screens; review media in one workspace and send it to native content plugins with optional private storage.
 
 == Description ==
+
+= Creator publishing and returning fans =
+
+* One creator workspace supports video/audio uploads and recordings plus webcam/screen snapshots, with native destinations for VOD, audio downloads, Picture Gallery or WordPress posts when available.
+* Private video/audio preparation runs as persistent jobs with status, retry and current-permission checks; originals remain retained.
+* Use reviewed publishing modes, per-user future approval and native WordPress privacy tools. Optional finished-job minimization leaves native content, media and access grants intact.
+
 
 For guest visitors, this plugin sets an essential HttpOnly browser-session cookie on frontend visits to protect recording sessions. Guest recording requires cookies, and recording pages should not be served from a shared cache.
 
@@ -111,20 +118,60 @@ The included recorder provides repeatable recording and upload functionality wit
 
 Installed extensions can select a compatible local recorder app through the versioned `videowhisper_recorder_app_assets_v1` filter and observe `videowhisper_recorder_app_enqueued_v1`. The public contract and example are included in `recorder/EXTENSIONS.txt`. Invalid selections fall back to the bundled app. The content, upload and permission handlers remain owned by this plugin; an alternative app does not grant rights or bypass host limits. No private extension implementation or remote executable loader is included.
 
+= Private audio and video workflow =
+
+Use Add media, Review and Save in the optional shared creator workspace. Video and audio can use private originals when hosting is configured; photos and screenshots retain the native image workflow with an explicit standard-storage choice. Choose a title and content type, preview your accepted audio/video, save for native review, then set the price and audience in the destination editor. Review mode remains the default. Direct publishing still requires existing native permissions and a playback-ready source.
+
+Private storage requires VIDEOWHISPER_PRIVATE_MEDIA_ROOT to name a readable, writable folder outside every public web root. The plugin rejects known public roots and keeps separate site/creator folders. Hosting must also ensure that no web-server alias exposes that folder. For recorder WebM, configure VIDEOWHISPER_FFMPEG_BINARY and VIDEOWHISPER_FFPROBE_BINARY as trusted local executables. A stream-copy remux supplies duration/seek metadata without transcoding. Missing preparation tools retain the original privately and block handoff until it can be prepared and reviewed.
+
+Creators and authorized staff can preview private drafts using native read/edit permissions; this does not allow staff to claim another creator’s original. Draft review is excluded from playback history. Private delivery supports qualified local progressive media using current native item access on each GET/HEAD or byte-range request. Public samples and posters require their own separate, approved files. Existing public originals are not moved, removed or made private by enabling this feature. Private HLS, CDN/remote delivery, older-source migration and universal browser/codec support are not included. Files already received cannot be recalled.
+
 == Screenshots ==
 1. Browser recorder: webcam video capture controls
 2. HTML5 Videochat recorder: video recording
 3. HTML5 Videochat recorder: audio recording
 4. Creator media workspace with uploads, video/audio capture, webcam photos, screenshots and native content destinations.
 5. Quick setup previews capture modes, Media Library and review/direct publishing choices before saving.
+6. Unified creator media workspace supports uploads, video/audio recording, webcam photos and screenshots with separate private originals and preparation status.
 
 == Frequently Asked Questions ==
+
+= What happens to media workflow data in a privacy request? =
+
+Use WordPress Tools > Export Personal Data or Erase Personal Data. Exports include your site-local job and approval details without server paths, credentials, source tokens or other people’s content. Erasure minimizes redundant workflow titles/descriptions and actor references, revokes individual future-publishing approval and stops pending work. Minimal ownership/source references and necessary public-approval evidence remain. Physical originals, prepared media, native posts, prices, purchases and access grants are retained for separate native ownership and retention review.
+
+Settings > Media workflow links to these tools and the privacy policy guide. Workflow details are kept by default. Administrators can review and enable minimization of finished-job details after 30, 90 or 365 days. Active jobs are excluded. A retained job cannot retry or recreate a publication; use its native item or retained original for further review.
+
+= What does private media hosting require? =
+
+The host must configure VIDEOWHISPER_PRIVATE_MEDIA_ROOT outside all public web roots and aliases. WebM preparation and video promotional generation require host-configured local FFmpeg and FFprobe executables. Durable jobs need WordPress cron or a hosting scheduler; the settings show an action notice when automatic WordPress cron is disabled. Server quotas, current creator permissions and native content access still apply. Existing public originals are not migrated by enabling private storage. Browser codec support varies; a native download remains available where appropriate.
+
+
+= How do media approval and background preparation work? =
+
+Open Settings > Media workflow to review approval modes. Existing plugin review settings remain effective until an administrator explicitly saves a shared mode. Recommended selected roles are administrators and editors. An administrator with user-management permission can approve a creator's future publishing and revoke that approval from the user's profile. Existing drafts are not automatically published. Native capabilities, seller/upload lists and content access rules still apply.
+
+Private video/audio intake through the optional shared creator workspace is saved as a durable job. WordPress cron runs preparation; configure a hosting cron when automatic WordPress cron is disabled. Results and errors survive navigation. Check Preparation in the workspace, the native editor or Settings > Media workflow before retrying. Originals are retained. Interrupted native creation or public-copy approval may require manual review rather than repeated creation.
+
 = Where do I report security bugs found in this plugin? =
 
 Please report security bugs found in the source code of the Webcam Microphone Screen Recorder - Media Capture plugin through the [Patchstack Vulnerability Disclosure  Program](https://patchstack.com/database/vdp/5aa606db-3fe8-41b6-9ade-ce2cc9e1398e). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
 
 
 == Changelog ==
+
+= 3.7.0 =
+* Added native WordPress privacy export/erasure, reviewed retention settings and stopped-job safeguards. Originals, native content and existing purchase/access records are retained.
+* Replaced request-bound private WebM preparation with durable per-site background jobs. Creators can leave, return to status, and explicitly retry retained failures. Native handoffs retain their first destination and do not create or publish a second copy on replay.
+* Added shared site approval modes and individual future-publishing approval with profile revocation. Native recording, upload and destination permissions still apply.
+* Added compact preparation status with native editor links. App builds and Free/Pro asset substitution hooks remain unchanged.
+
+= 3.6.0 =
+* Unify Add media, Review and Save with compact Fomantic controls, video-first destinations and permission-checked audio/video review players.
+* Add explicit private audio/video intake outside public roots and owner/site-scoped retained originals without public fallback.
+* Remux recorder WebM with host-configured FFmpeg/FFprobe before handoff; retain and retry after a preparation failure.
+* Add private-storage readiness to quick setup; retain native image/Gallery, publication and Free/Pro app contracts.
+
 
 = 3.5.0 =
 * Add a shared creator workspace for uploads, video, audio, webcam photos and screenshots, with native optional content destinations and standalone WordPress posts.
@@ -213,6 +260,9 @@ Please report security bugs found in the source code of the Webcam Microphone Sc
 * Recordings list to delete recording files (if folder is accessible)
 
 == Upgrade Notice ==
+
+= 3.7.0 =
+Durable media preparation and creator approval. Review hosting cron and media approval settings before enabling the new workflows.
 
 = 3.5.0 =
 New creator-media destinations default to review. Preview quick setup before saving; direct publication requires the explicit setting and native permission. Existing recorder shortcodes and media are retained.
