@@ -17,6 +17,10 @@ Record video, audio, photos and screens; review media in one workspace and send 
 
 == Description ==
 
+= Destination checks before saving =
+
+Before saving explains the selected destination requirements and offers Check destination without creating content. Current MicroPayments and Video Share VOD integrations check native formats and permissions; private preparation also needs configured storage and local media tools. A confirmed requirement failure keeps the source available for retry after correction. Earlier uncertain handoffs remain retained for native review and are not automatically created or published again.
+
 = Creator publishing and returning fans =
 
 * One creator workspace supports video/audio uploads and recordings plus webcam/screen snapshots, with native destinations for VOD, audio downloads, Picture Gallery or WordPress posts when available.
@@ -133,6 +137,7 @@ Creators and authorized staff can preview private drafts using native read/edit 
 4. Creator media workspace with uploads, video/audio capture, webcam photos, screenshots and native content destinations.
 5. Quick setup previews capture modes, Media Library and review/direct publishing choices before saving.
 6. Unified creator media workspace supports uploads, video/audio recording, webcam photos and screenshots with separate private originals and preparation status.
+7. Before saving explains current destination requirements and lets a creator check or retry the retained source after correcting settings.
 
 == Frequently Asked Questions ==
 
@@ -159,6 +164,9 @@ Please report security bugs found in the source code of the Webcam Microphone Sc
 
 
 == Changelog ==
+
+= 3.8.0 =
+* Check destination requirements before the first save attempt, retain originals when setup needs attention, and retry after correcting settings without re-creating uncertain earlier attempts.
 
 = 3.7.0 =
 * Added native WordPress privacy export/erasure, reviewed retention settings and stopped-job safeguards. Originals, native content and existing purchase/access records are retained.

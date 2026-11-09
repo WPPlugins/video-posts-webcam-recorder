@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2.
 msgid ""
 msgstr ""
-"Project-Id-Version: Webcam Microphone Screen Recorder - Media Capture 3.7.0\n"
+"Project-Id-Version: Webcam Microphone Screen Recorder - Media Capture 3.8.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/video-posts-webcam-recorder\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-08T16:44:47+00:00\n"
+"POT-Creation-Date: 2026-11-08T21:56:16+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: video-posts-webcam-recorder\n"
@@ -119,259 +119,297 @@ msgstr ""
 msgid "WordPress post"
 msgstr ""
 
-#: inc/class-creator-media.php:225
-#: inc/class-creator-media.php:492
+#: inc/class-creator-media.php:230
+msgid "Current destination checks passed. Native permissions and source checks still apply when you save."
+msgstr ""
+
+#: inc/class-creator-media.php:236
+msgid "Private preparation needs configured private storage and FFmpeg/FFprobe on this host."
+msgstr ""
+
+#: inc/class-creator-media.php:240
+msgid "The selected destination could not confirm its current requirements."
+msgstr ""
+
+#. translators: %1$s: Destination requirement that needs attention.
+#: inc/class-creator-media.php:244
+#, php-format
+msgid "%1$s Your original is retained. Review the destination settings and try saving again."
+msgstr ""
+
+#: inc/class-creator-media.php:249
+#: inc/class-creator-media.php:523
 msgid "Enter a title before saving this media."
 msgstr ""
 
-#: inc/class-creator-media.php:269
+#: inc/class-creator-media.php:294
 msgid "Check the saved item or Media Library. This handoff will not be created or published again automatically."
 msgstr ""
 
-#: inc/class-creator-media.php:269
+#: inc/class-creator-media.php:294
 msgid "Saved. Open the destination editor to review the item."
 msgstr ""
 
-#: inc/class-creator-media.php:280
+#: inc/class-creator-media.php:306
 msgid "Saved for background preparation. Your original is retained privately. Check the preparation status before sending another copy."
 msgstr ""
 
-#: inc/class-creator-media.php:395
+#: inc/class-creator-media.php:422
 msgid "Open the destination editor to review this draft."
 msgstr ""
 
-#: inc/class-creator-media.php:438
+#: inc/class-creator-media.php:465
 msgid "Sign in with recording and Media Library upload access to add creator media."
 msgstr ""
 
-#: inc/class-creator-media.php:449
+#: inc/class-creator-media.php:476
 msgid "No destination is available with your current content permissions."
 msgstr ""
 
-#: inc/class-creator-media.php:456
+#: inc/class-creator-media.php:483
+msgid "Check destination"
+msgstr ""
+
+#: inc/class-creator-media.php:483
+msgid "Before saving"
+msgstr ""
+
+#: inc/class-creator-media.php:484
+msgid "The destination checks its current requirements when you save."
+msgstr ""
+
+#: inc/class-creator-media.php:485
+msgid "Review destination settings"
+msgstr ""
+
+#: inc/class-creator-media.php:486
+msgid "Private preparation needs configured storage and hosting media tools. Ask the site administrator to review the setup before saving."
+msgstr ""
+
+#: inc/class-creator-media.php:487
 msgid "Upload"
 msgstr ""
 
-#: inc/class-creator-media.php:457
+#: inc/class-creator-media.php:488
 msgid "Add media"
 msgstr ""
 
-#: inc/class-creator-media.php:457
+#: inc/class-creator-media.php:488
 msgid "Review media"
 msgstr ""
 
-#: inc/class-creator-media.php:457
+#: inc/class-creator-media.php:488
 msgid "Review"
 msgstr ""
 
-#: inc/class-creator-media.php:457
+#: inc/class-creator-media.php:488
 msgid "Save"
 msgstr ""
 
-#: inc/class-creator-media.php:458
+#: inc/class-creator-media.php:489
 msgid "File storage"
 msgstr ""
 
-#: inc/class-creator-media.php:458
+#: inc/class-creator-media.php:489
 msgid "Standard storage"
 msgstr ""
 
-#: inc/class-creator-media.php:458
+#: inc/class-creator-media.php:489
 msgid "Private originals"
 msgstr ""
 
-#: inc/class-creator-media.php:459
+#: inc/class-creator-media.php:490
 msgid "Saved for background preparation. You can leave this page and return to the preparation list."
 msgstr ""
 
-#: inc/class-creator-media.php:460
+#: inc/class-creator-media.php:491
 msgid "Workflow details minimized. Originals and saved items are retained. Use the item editor for further review."
 msgstr ""
 
-#: inc/class-creator-media.php:461
+#: inc/class-creator-media.php:492
 #: inc/class-media-workflow-admin.php:74
 msgid "Waiting for preparation"
 msgstr ""
 
-#: inc/class-creator-media.php:462
+#: inc/class-creator-media.php:493
 #: inc/class-media-workflow-admin.php:74
 msgid "Preparing"
 msgstr ""
 
-#: inc/class-creator-media.php:463
+#: inc/class-creator-media.php:494
 #: inc/class-media-workflow-admin.php:74
 msgid "Ready for review"
 msgstr ""
 
-#: inc/class-creator-media.php:464
+#: inc/class-creator-media.php:495
 msgid "Preparation needs attention. Your original is retained privately. Review the hosting configuration and permissions, then retry."
 msgstr ""
 
-#: inc/class-creator-media.php:465
+#: inc/class-creator-media.php:496
 msgid "Check preparation"
 msgstr ""
 
-#: inc/class-creator-media.php:466
+#: inc/class-creator-media.php:497
 #: inc/class-media-workflow-admin.php:69
 msgid "Retry preparation"
 msgstr ""
 
-#: inc/class-creator-media.php:467
+#: inc/class-creator-media.php:498
 msgid "Preparation"
 msgstr ""
 
-#: inc/class-creator-media.php:468
+#: inc/class-creator-media.php:499
 msgid "New video and audio originals stay outside the web root. Playback uses the destination’s current access checks; public samples require separate approval."
 msgstr ""
 
-#: inc/class-creator-media.php:469
+#: inc/class-creator-media.php:500
 msgid "Standard storage can expose an original file by its URL. Paid access on the item page does not make that URL private."
 msgstr ""
 
-#: inc/class-creator-media.php:470
+#: inc/class-creator-media.php:501
 msgid "Private originals are not available for this content type or hosting setup. Choose standard storage explicitly or ask an administrator to review private storage."
 msgstr ""
 
-#: inc/class-creator-media.php:471
+#: inc/class-creator-media.php:502
 msgid "The original is saved. Playback needs processing before publication; open the destination editor for review."
 msgstr ""
 
-#: inc/class-creator-media.php:472
+#: inc/class-creator-media.php:503
 msgid "Choose a video, audio file or picture"
 msgstr ""
 
-#: inc/class-creator-media.php:473
+#: inc/class-creator-media.php:504
 msgid "Upload for review"
 msgstr ""
 
-#: inc/class-creator-media.php:474
+#: inc/class-creator-media.php:505
 msgid "Title"
 msgstr ""
 
-#: inc/class-creator-media.php:475
+#: inc/class-creator-media.php:506
 msgid "Description"
 msgstr ""
 
-#: inc/class-creator-media.php:476
+#: inc/class-creator-media.php:507
 msgid "Content type"
 msgstr ""
 
-#: inc/class-creator-media.php:477
+#: inc/class-creator-media.php:508
 msgid "Save draft"
 msgstr ""
 
-#: inc/class-creator-media.php:478
+#: inc/class-creator-media.php:509
 msgid "Save and publish when permitted"
 msgstr ""
 
-#: inc/class-creator-media.php:479
+#: inc/class-creator-media.php:510
 msgid "Check the saved item"
 msgstr ""
 
-#: inc/class-creator-media.php:480
+#: inc/class-creator-media.php:511
 msgid "Add another item"
 msgstr ""
 
-#: inc/class-creator-media.php:481
+#: inc/class-creator-media.php:512
 msgid "Review mode: accepting a recording retains it in Media Library. Choose Save draft to send it to the destination editor."
 msgstr ""
 
-#: inc/class-creator-media.php:482
+#: inc/class-creator-media.php:513
 msgid "Direct mode: accepting a new recording saves it to this destination and may publish it when your native permissions allow. File uploads still require the save button."
 msgstr ""
 
-#: inc/class-creator-media.php:483
+#: inc/class-creator-media.php:514
 msgid "Working…"
 msgstr ""
 
-#: inc/class-creator-media.php:484
+#: inc/class-creator-media.php:515
 msgid "Media retained. Review the title and destination, then save."
 msgstr ""
 
-#: inc/class-creator-media.php:485
+#: inc/class-creator-media.php:516
 msgid "This action needs review. Check Media Library or the saved item before sending another copy."
 msgstr ""
 
-#: inc/class-creator-media.php:486
+#: inc/class-creator-media.php:517
 msgid "The destination settings changed. Review the publication notice and choose the save button again."
 msgstr ""
 
-#: inc/class-creator-media.php:487
+#: inc/class-creator-media.php:518
 msgid "This media already has a destination. Its first saved title, description and review mode are retained."
 msgstr ""
 
-#: inc/class-creator-media.php:488
+#: inc/class-creator-media.php:519
 msgid "Edit details and access"
 msgstr ""
 
-#: inc/class-creator-media.php:489
+#: inc/class-creator-media.php:520
 msgid "Preview item"
 msgstr ""
 
-#: inc/class-creator-media.php:490
+#: inc/class-creator-media.php:521
 msgid "Published item"
 msgstr ""
 
-#: inc/class-creator-media.php:491
+#: inc/class-creator-media.php:522
 msgid "Draft saved for review"
 msgstr ""
 
-#: inc/class-creator-media.php:493
+#: inc/class-creator-media.php:524
 msgid "Choose a file or accept a recording first."
 msgstr ""
 
-#: inc/class-creator-media.php:494
+#: inc/class-creator-media.php:525
 msgid "Use a permitted video, audio or image file up to the displayed upload limit."
 msgstr ""
 
-#: inc/class-creator-media.php:495
+#: inc/class-creator-media.php:526
 msgid "No destination is available for this media type."
 msgstr ""
 
-#: inc/class-creator-media.php:496
+#: inc/class-creator-media.php:527
 msgid "Record video"
 msgstr ""
 
-#: inc/class-creator-media.php:497
+#: inc/class-creator-media.php:528
 msgid "Record audio"
 msgstr ""
 
-#: inc/class-creator-media.php:498
+#: inc/class-creator-media.php:529
 msgid "Webcam photo"
 msgstr ""
 
-#: inc/class-creator-media.php:499
+#: inc/class-creator-media.php:530
 #: inc/media-capture-admin.php:203
 msgid "Screenshot"
 msgstr ""
 
-#: inc/class-creator-media.php:500
+#: inc/class-creator-media.php:531
 msgid "Record screen"
 msgstr ""
 
-#: inc/class-creator-media.php:501
+#: inc/class-creator-media.php:532
 msgid "Record screen with microphone"
 msgstr ""
 
-#: inc/class-creator-media.php:505
+#: inc/class-creator-media.php:536
 msgid "Add creator media"
 msgstr ""
 
-#: inc/class-creator-media.php:505
+#: inc/class-creator-media.php:536
 msgid "Upload or record, review the media, then save it. Set its price and audience in the destination editor."
 msgstr ""
 
-#: inc/class-creator-media.php:506
+#: inc/class-creator-media.php:537
 msgid "Choose your file storage before uploading or accepting a recording. Existing files are not moved by this choice."
 msgstr ""
 
 #. translators: %1$s: maximum upload size such as 100 MB.
-#: inc/class-creator-media.php:508
+#: inc/class-creator-media.php:539
 #, php-format
 msgid "Maximum source size: %1$s. Originals are retained in the storage you select."
 msgstr ""
 
-#: inc/class-creator-media.php:509
+#: inc/class-creator-media.php:540
 msgid "Open Media Library"
 msgstr ""
 
@@ -381,6 +419,7 @@ msgid "Recorder quick setup"
 msgstr ""
 
 #: inc/class-creator-onboarding.php:15
+#: inc/class-suite-admin-navigation-v1.php:30
 msgid "Quick setup"
 msgstr ""
 
@@ -723,6 +762,8 @@ msgstr ""
 
 #: inc/class-media-privacy-admin.php:38
 #: inc/class-media-workflow-admin.php:44
+#: inc/class-suite-admin-navigation-v1.php:37
+#: inc/class-suite-admin-navigation-v1.php:118
 msgid "Privacy and retention"
 msgstr ""
 
@@ -825,11 +866,15 @@ msgstr ""
 #: inc/class-media-workflow-admin.php:44
 #: inc/class-media-workflow-admin.php:48
 #: inc/class-media-workflow-admin.php:75
+#: inc/class-suite-admin-navigation-v1.php:35
+#: inc/class-suite-admin-navigation-v1.php:118
 msgid "Publishing approval"
 msgstr ""
 
 #: inc/class-media-workflow-admin.php:44
 #: inc/class-media-workflow-admin.php:63
+#: inc/class-suite-admin-navigation-v1.php:36
+#: inc/class-suite-admin-navigation-v1.php:118
 msgid "Preparation jobs"
 msgstr ""
 
@@ -947,6 +992,111 @@ msgstr ""
 msgid "The approval changed or could not be saved. Reload the user’s profile and review it again."
 msgstr ""
 
+#: inc/class-suite-admin-navigation-v1.php:17
+msgid "Shared wallet review"
+msgstr ""
+
+#: inc/class-suite-admin-navigation-v1.php:18
+#: inc/class-suite-admin-navigation-v1.php:27
+msgid "Creator setup"
+msgstr ""
+
+#: inc/class-suite-admin-navigation-v1.php:19
+msgid "Saved-media recovery"
+msgstr ""
+
+#: inc/class-suite-admin-navigation-v1.php:20
+msgid "Audio and downloads"
+msgstr ""
+
+#: inc/class-suite-admin-navigation-v1.php:22
+msgid "Creator profile"
+msgstr ""
+
+#: inc/class-suite-admin-navigation-v1.php:24
+msgid "Collections and series"
+msgstr ""
+
+#: inc/class-suite-admin-navigation-v1.php:28
+msgid "Viewing experience"
+msgstr ""
+
+#: inc/class-suite-admin-navigation-v1.php:32
+msgid "Listing integrations"
+msgstr ""
+
+#: inc/class-suite-admin-navigation-v1.php:48
+msgid "Legacy commerce review"
+msgstr ""
+
+#. translators: %1$s: Plugin product name.
+#: inc/class-suite-admin-navigation-v1.php:74
+#, php-format
+msgid "%1$s settings"
+msgstr ""
+
+#. translators: %1$s: Plugin product name.
+#: inc/class-suite-admin-navigation-v1.php:74
+#, php-format
+msgid "About %1$s"
+msgstr ""
+
+#: inc/class-suite-admin-navigation-v1.php:89
+msgid "About this workflow and related settings"
+msgstr ""
+
+#: inc/class-suite-admin-navigation-v1.php:91
+msgid "Network commerce review keeps ambiguous legacy records and shared wallets separate until an authorized network administrator reviews them. Navigation links do not copy balances, adopt records or grant access. Review each native approval before applying it."
+msgstr ""
+
+#: inc/class-suite-admin-navigation-v1.php:93
+msgid "Media Pro supplies an alternative local recorder app. Choose webcam, microphone, screen and snapshot capture in the recorder setup. Destination plugins manage the saved video, audio or picture; their upload, publishing and audience permissions still apply."
+msgstr ""
+
+#: inc/class-suite-admin-navigation-v1.php:95
+msgid "Rate Star Review owns rating and voting rules, eligible content and paid-vote behavior. Each content plugin separately chooses whether its listings show stars, likes or both. Paid listing votes open the item page; a listing button does not bypass billing."
+msgstr ""
+
+#: inc/class-suite-admin-navigation-v1.php:97
+msgid "Recover a retained recording only after reviewing its source and existing destination. Recovery reconnects verified records; it does not create a second item, publish old drafts or change their price and audience."
+msgstr ""
+
+#: inc/class-suite-admin-navigation-v1.php:99
+msgid "Collections organize existing creator content into a curated order. Review the collection’s visibility and cover separately. Each saved item retains its native price, source and access checks."
+msgstr ""
+
+#: inc/class-suite-admin-navigation-v1.php:101
+msgid "The creator profile controls public presentation and links to your existing content. Publishing a profile does not grant new creator permissions or expose private originals."
+msgstr ""
+
+#: inc/class-suite-admin-navigation-v1.php:103
+msgid "Viewing settings control the supported video player and optional return-visit features. Playback memory requires the viewer’s separate consent; saved progress does not grant access to a video. Audio history has its own consent and settings."
+msgstr ""
+
+#: inc/class-suite-admin-navigation-v1.php:105
+msgid "Capture or upload media, review its title and destination, then save it. Media Capture creates recordings and snapshots; Video Share VOD manages videos, MicroPayments manages paid audio and downloads, and Picture Gallery manages pictures. Each plugin can also work independently."
+msgstr ""
+
+#: inc/class-suite-admin-navigation-v1.php:106
+msgid "Publishing approval covers supported shared media workflows. Native ownership, upload and publishing rules still apply. Picture Gallery retains its own approval settings. Change an individual creator’s future-publishing approval in their WordPress user profile."
+msgstr ""
+
+#: inc/class-suite-admin-navigation-v1.php:107
+msgid "Preparation jobs run in the background using hosting tools and private storage. A prepared video does not approve its poster or trailer for public use. Privacy and retention settings minimize workflow records; originals, saved content, prices and access grants remain for separate review."
+msgstr ""
+
+#: inc/class-suite-admin-navigation-v1.php:109
+msgid "Related plugins and settings"
+msgstr ""
+
+#: inc/class-suite-admin-navigation-v1.php:115
+msgid "VW Updates: downloads and account connection"
+msgstr ""
+
+#: inc/class-suite-admin-navigation-v1.php:120
+msgid "Hosting and site health"
+msgstr ""
+
 #: inc/h5videochat.php:321
 msgid "Record"
 msgstr ""
@@ -964,7 +1114,7 @@ msgid "Could not move the uploaded file."
 msgstr ""
 
 #: inc/h5videochat.php:450
-#: videoposts.php:164
+#: videoposts.php:165
 msgid "Invalid request."
 msgstr ""
 
@@ -1209,6 +1359,6 @@ msgstr ""
 msgid "Quick links:"
 msgstr ""
 
-#: videoposts.php:63
+#: videoposts.php:64
 msgid "You do not have permissions to share videos!"
 msgstr ""

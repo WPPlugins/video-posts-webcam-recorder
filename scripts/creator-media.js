@@ -45,7 +45,10 @@
 		var uploadButton = button(labels.uploadReview,uploadPanel,upload);
 		var capturePanel = node('div','',app,{class:'vwcm-capture'}); capturePanel.hidden = true;
 		var preview=node('section','',app,{class:'vwcm-preview',hidden:'hidden'});
+		var readinessPanel=node('section','',app,{class:'ui tiny message vwcm-readiness'});var readinessHeading=node('h4','',readinessPanel);node('i','',readinessHeading,{class:'tasks icon','aria-hidden':'true'});node('span',labels.beforeSaving||'Before saving',readinessHeading);var requirements=node('p','',readinessPanel), toolsNotice=node('p','',readinessPanel), setupLink=node('a',labels.destinationSettings||'Review destination settings',readinessPanel,{class:'ui tiny button'});
 		var actions = node('div','',app,{class:'vwcm-actions'}), save = button(labels.save,actions,function(){ saveItem(false); });
+		var preflightButton=button(labels.checkDestination||'Check destination',actions,checkDestination);
+		var readinessIcon=document.createElement('i');readinessIcon.className='check circle icon';readinessIcon.setAttribute('aria-hidden','true');preflightButton.prepend(readinessIcon);
 		var check = button(labels.check,actions,function(){ saveItem(true); }); check.hidden = true;
 		var reset = button(labels.newItem,actions,function(){ resetItem(); }); reset.hidden = true;
 		var status = node('p','',app,{role:'status','aria-live':'polite',class:'vwcm-status'}), results = node('div','',app,{class:'vwcm-result'});
@@ -63,6 +66,10 @@
 			privateOption.disabled=!p||p.private_origin!==true;storage.disabled=state.busy||!!state.id;var blocked=storage.value==='private'&&(!p||p.private_origin!==true);storageNotice.textContent=blocked?labels.privateUnavailable:(storage.value==='private'?labels.privateNotice:labels.standardNotice);
 			Array.from(steps.children).forEach(function(step,i){step.classList.toggle('active',i===(state.attempted?2:(state.id?1:0)));step.classList.toggle('completed',i<(state.attempted?2:(state.id?1:0)));});
 			notice.textContent = p && p.publish_mode === 'direct' ? labels.directNotice : labels.reviewNotice;
+            requirements.textContent=p&&p.requirements?p.requirements:(labels.destinationHint||'The destination checks its current requirements when you save.');
+            toolsNotice.textContent=storage.value==='private'&&config.privateToolsReady===false?(labels.privateToolsMissing||'Private preparation needs configured storage and hosting media tools.'):'';
+            setupLink.hidden=true;try{var setup=new URL(p&&p.setup_url||'',location.href);if(p&&p.setup_url&&setup.origin===location.origin){setupLink.href=setup.href;setupLink.hidden=false;}}catch(error){}
+            preflightButton.disabled=state.busy||!state.id||!p;preflightButton.hidden=state.attempted;
 			save.textContent = p && p.publish_mode === 'direct' ? labels.directSave : labels.save;
 			save.disabled = state.busy || !state.id || !p || state.attempted;
 			check.disabled = state.busy; select.disabled = state.busy || state.prepared || !!state.id && storage.value==='private'; title.disabled = state.busy || state.prepared; description.disabled = state.busy || state.prepared;
@@ -75,9 +82,10 @@
 			if (data instanceof FormData) options.body=data;
 			else { options.headers['Content-Type']='application/json'; options.body=JSON.stringify(data); }
 			var response = await fetch(url,options), value = await response.json();
-			if (!response.ok || !value || typeof value !== 'object') throw new Error(value&&typeof value.message==='string'&&value.message.length<=600?value.message:labels.failed);
+			if (!response.ok || !value || typeof value !== 'object') {var failure=new Error(value&&typeof value.message==='string'&&value.message.length<=1000?value.message:labels.failed);failure.noAttempt=!!(value&&value.code==='vw_creator_destination_not_ready'&&value.data&&value.data.retryable===true);if(failure.noAttempt)failure.advice=value.data;throw failure;}
 			return value;
 		}
+        function updateAdvice(data) { var p=provider();if(p&&data&&typeof data.requirements==='string'&&data.requirements.length<=1000)p.requirements=data.requirements;if(data&&typeof data.privateToolsReady==='boolean')config.privateToolsReady=data.privateToolsReady; }
 		function payload() {return {attachment_id:state.id,provider:select.value,title:title.value,description:description.value};}
 		function accept(id, kind, confirmedStorage, previewUrl, confirmedProvider) {
 			if(storage.value==='private'&&confirmedStorage!=='private')throw new Error(labels.failed);
@@ -112,6 +120,14 @@
 				if(r.view_url) resultLink(r.view_url,labels.view);
 			}
 		}
+        async function checkDestination() {
+            if(state.busy||!state.id||!provider())return;
+            if(!title.value.trim()){title.setCustomValidity(labels.titleRequired);title.reportValidity();return;}title.setCustomValidity('');
+            state.busy=true;var epoch=state.epoch;update();message(labels.waiting);
+            try{var result=await request(config.readiness,payload());if(!state.closed&&epoch===state.epoch){updateAdvice(result);message(result.message||labels.failed);}}
+            catch(error){if(!state.closed&&epoch===state.epoch){updateAdvice(error.advice);message(error.message||labels.failed);}}
+            finally{if(epoch===state.epoch){state.busy=false;update();}}
+        }
 		async function saveItem(recheck, auto) {
 			if(!title.value.trim()){title.setCustomValidity(labels.titleRequired);title.reportValidity();title.focus();return;}title.setCustomValidity('');
 			if(state.busy || !state.id || !provider()) {if(!state.id) message(labels.missing);return;}
@@ -122,7 +138,7 @@
 					var prepared=await request(config.prepare,payload());
 					if(state.closed || epoch!==state.epoch) return;
 					if(prepared.attachment_id!==state.id || prepared.provider!==select.value || ['review','direct'].indexOf(prepared.publish_mode)<0) throw new Error(labels.failed);
-					state.prepared=true; title.value=prepared.title; description.value=prepared.description;
+					state.prepared=true; updateAdvice(prepared);title.value=prepared.title; description.value=prepared.description;
 					provider().publish_mode=prepared.publish_mode; update();
 					if(prepared.publish_mode!==expectedMode || auto && prepared.publish_mode!=='direct') {message(labels.changed);return;}
 					if(prepared.claimed && auto) {message(labels.locked);return;}
@@ -131,7 +147,7 @@
 				var response=await request(config.finalize,payload());
 				if(state.closed || epoch!==state.epoch) return;
 				showResult(response);
-			} catch(error) {if(!state.closed && epoch===state.epoch) message(error&&typeof error.message==='string'?error.message:labels.failed);}
+			} catch(error) {if(!state.closed && epoch===state.epoch) {if(error.noAttempt===true){state.attempted=false;check.hidden=true;updateAdvice(error.advice);}message(error&&typeof error.message==='string'?error.message:labels.failed);}}
 			finally {if(epoch===state.epoch){state.busy=false;update();}}
 		}
 		function destroyCapture() {if(state.controller && typeof state.controller.destroy==='function') state.controller.destroy(); state.controller=null;capturePanel.replaceChildren();}
