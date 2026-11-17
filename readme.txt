@@ -11,7 +11,7 @@ Tags: screen recorder, video recorder, audio recorder, record video, media captu
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.1
-Stable tag: trunk
+Stable tag: 3.8.1
 
 Record video, audio, photos and screens; review media in one workspace and send it to native content plugins with optional private storage.
 
@@ -164,6 +164,11 @@ Please report security bugs found in the source code of the Webcam Microphone Sc
 
 
 == Changelog ==
+
+= 3.8.1 =
+* Refresh the HTML5 Videochat runtime using the maintained Vite build chain, preserving existing license checks and app behavior. Complete dependency audit: zero known findings on 2026-11-17.
+* Load only actual JavaScript and CSS entries; preserve matching third-party notices.
+
 
 = 3.8.0 =
 * Check destination requirements before the first save attempt, retain originals when setup needs attention, and retry after correcting settings without re-creating uncertain earlier attempts.

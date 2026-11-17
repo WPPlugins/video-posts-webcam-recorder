@@ -186,7 +186,7 @@ trait H5Videochat {
 
 		$CSSfiles = scandir( dirname( dirname( __FILE__ ) ) . '/static/css/' );
 		foreach ( $CSSfiles as $filename ) {
-			if ( strpos( $filename, '.css' ) && ! strpos( $filename, '.css.map' ) ) {
+			if ( preg_match( '/\.css$/', $filename ) ) {
 				wp_enqueue_style( 'vw-posts-recorder-app' . ++$k, dirname( plugin_dir_url( __FILE__ ) ) . '/static/css/' . $filename, array(), (string) filemtime( dirname( __DIR__ ) . '/static/css/' . $filename ) );
 			}
 		}
@@ -195,7 +195,7 @@ trait H5Videochat {
 		$countRuntime  = 0;
 		$JSfiles       = scandir( dirname( dirname( __FILE__ ) ) . '/static/js/' );
 		foreach ( $JSfiles as $filename ) {
-			if ( strpos( $filename, '.js' ) && ! strpos( $filename, '.js.map' ) ) {
+			if ( preg_match( '/\.js$/', $filename ) ) {
 				wp_enqueue_script( 'vw-posts-recorder-app' . ++$k, dirname( plugin_dir_url( __FILE__ ) ) . '/static/js/' . $filename, array(), (string) filemtime( dirname( __DIR__ ) . '/static/js/' . $filename ), true );
 
 				if ( ! strstr( $filename, 'LICENSE.txt' ) ) {
