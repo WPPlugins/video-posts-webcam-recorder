@@ -536,7 +536,7 @@ margin: 0px !important;
 			}
 
 			$active_tab = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : 'app';
-			if ( ! in_array( $active_tab, array( 'app', 'integration', 'legacy' ), true ) ) $active_tab = 'app';
+			if ( ! in_array( $active_tab, array( 'app', 'integration', 'legacy', 'connect' ), true ) ) $active_tab = 'app';
 			if ( 'legacy' === $active_tab && 'html5videochat' !== $options['recorderApp'] ) $active_tab = 'app';
 
 			?>
@@ -552,7 +552,21 @@ margin: 0px !important;
 	<a href="options-general.php?page=recorder&mod=settings&tab=app" class="nav-tab <?php echo $active_tab == 'app' ? 'nav-tab-active' : ''; ?>">Recorder App</a>
 	<a href="options-general.php?page=recorder&mod=settings&tab=integration" class="nav-tab <?php echo $active_tab == 'integration' ? 'nav-tab-active' : ''; ?>">Integrations</a>
 	<?php if ( 'html5videochat' === $options['recorderApp'] ) : ?><a href="options-general.php?page=recorder&mod=settings&tab=legacy" class="nav-tab <?php echo $active_tab == 'legacy' ? 'nav-tab-active' : ''; ?>">Legacy HTML5 Videochat</a><?php endif; ?>
+	<a href="<?php echo esc_url( admin_url( 'options-general.php?page=recorder&mod=settings&tab=connect' ) ); ?>" class="nav-tab <?php echo 'connect' === $active_tab ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'Connect', 'video-posts-webcam-recorder' ); ?></a>
 </h2>
+<?php
+if ( 'connect' === $active_tab ) {
+	\VideoWhisper_Connect_Entry_V1::render(
+		'video-posts-webcam-recorder',
+		__( 'Connect for support with your website and product filled in, access to your previous conversations, and eligible bonus Pro trials.', 'video-posts-webcam-recorder' ),
+		__( 'Install and activate the optional VideoWhisper CRM Connection companion to connect this website.', 'video-posts-webcam-recorder' ),
+		__( 'Get the CRM Connection companion', 'video-posts-webcam-recorder' )
+	);
+	
+	return;
+}
+?>
+
 
 
 
