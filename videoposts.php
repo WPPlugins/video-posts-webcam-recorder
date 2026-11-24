@@ -3,7 +3,7 @@
 Plugin Name: Webcam Microphone Screen Recorder - Media Capture
 Plugin URI: https://consult.videowhisper.com
 Description: <strong>Webcam Microphone Screen Recorder - Media Capture</strong> allows WordPress authors to record and insert video/audio recordings or webcam/screen shots in their posts. Integrates with Media Gallery and frontend plugins like VideoShareVOD, MicroPayments for advanced video management, access control including paid access and membership.
-Version: 3.8.2
+Version: 3.8.4
 Requires PHP: 8.2
 Requires at least: 6.9
 Author: VideoWhisper.com
@@ -19,22 +19,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// The optional CRM companion provides the connection. The native entry is local.
-require_once __DIR__ . '/inc/class-videowhisper-connect-entry.php';
-\VideoWhisper_Connect_Entry_V1::register(
-	'video-posts-webcam-recorder',
-	'options-general.php?page=recorder&mod=settings&tab=connect',
-	__FILE__,
-	static function () {
-		return array(
-			'notice'  => __( 'Video Posts Recorder: Connect for easier support and check for an eligible Pro trial.', 'video-posts-webcam-recorder' ),
-			'connect' => __( 'Open Connect', 'video-posts-webcam-recorder' ),
-			'day'     => __( 'Remind me tomorrow', 'video-posts-webcam-recorder' ),
-			'week'    => __( 'Remind me in a week', 'video-posts-webcam-recorder' ),
-			'forever' => __( 'Dismiss permanently', 'video-posts-webcam-recorder' ),
-		);
-	}
-);
+require_once __DIR__ . '/inc/class-videowhisper-connect.php';
+\VideoWhisper\Connect\VideoPostsRecorder\CRM_Connection::boot( __FILE__ );
 
 
 require_once plugin_dir_path( __FILE__ ) . '/inc/class-private-origin-v1.php';

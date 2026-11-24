@@ -556,12 +556,7 @@ margin: 0px !important;
 </h2>
 <?php
 if ( 'connect' === $active_tab ) {
-	\VideoWhisper_Connect_Entry_V1::render(
-		'video-posts-webcam-recorder',
-		__( 'Connect for support with your website and product filled in, access to your previous conversations, and eligible bonus Pro trials.', 'video-posts-webcam-recorder' ),
-		__( 'Install and activate the optional VideoWhisper CRM Connection companion to connect this website.', 'video-posts-webcam-recorder' ),
-		__( 'Get the CRM Connection companion', 'video-posts-webcam-recorder' )
-	);
+	\VideoWhisper\Connect\VideoPostsRecorder\CRM_Connection::render_native();
 	
 	return;
 }

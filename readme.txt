@@ -11,7 +11,7 @@ Tags: screen recorder, video recorder, audio recorder, record video, media captu
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.1
-Stable tag: 3.8.2
+Stable tag: 3.8.4
 
 Record video, audio, photos and screens; review media in one workspace and send it to native content plugins with optional private storage.
 
@@ -132,9 +132,9 @@ Creators and authorized staff can preview private drafts using native read/edit 
 
 = Optional VideoWhisper support connection =
 
-Open **the Video Posts Recorder settings → Connect** for setup. With the separately installed [VideoWhisper CRM Connection companion](https://consult.videowhisper.com/crm-connection/), an administrator can opt in to connect this site. The connection can prefill the website and product in support requests and provide shortcuts to previous conversations after CRM sign-in. The local recording and publishing features remain available without this connection.
+Open **Connect** in the plugin settings to register or sign in with an email code. The optional connection can prefill the site and product in support inquiries and open previous conversations.
 
-The companion sends the site URL, product identifier, submitted contact name and email, and the emailed verification code to [VideoWhisper CRM](https://consult.videowhisper.com/) after you consent. Later requests use a limited site credential to refresh status, verify the site, accept an offer you approve, or disconnect. VideoWhisper may request a signed response from the site to verify ownership. The connection does not send site media or content. Disconnect from the Connect tab to stop future status requests. The CRM retains service records under its [Privacy Policy](https://www.videowhisper.com/view.php?p=Privacy+Policy) and [Terms of Use](https://www.videowhisper.com/view.php?p=Terms+of+Use).
+VideoWhisper CRM is an optional external service for registration and account-linked support. The Connect screen opens without contacting the CRM before connection. Clicking **Load registration form** sends the product identifier to [VideoWhisper CRM](https://consult.videowhisper.com/) to retrieve the configured form. Submitting the form with consent sends the site URL, product identifier, contact name and email, and the answers you enter. Email code confirmation sends the code to the CRM. Optional support diagnostics are shown for review. An administrator can disconnect in Connect to end future status checks. See the [privacy policy](https://www.videowhisper.com/view.php?p=Privacy+Policy) and [terms of use](https://www.videowhisper.com/view.php?p=Terms+of+Use).
 
 VideoWhisper may offer eligible sites time-limited access to separate services or add-ons. The offer shows its availability, duration and what happens at expiry before you accept. The service offer creates no paid subscription and does not install any add-on. The features included in this directory product continue after the offer ends.
 
@@ -172,6 +172,13 @@ Please report security bugs found in the source code of the Webcam Microphone Sc
 
 
 == Changelog ==
+
+= 3.8.4 =
+* Load the selected VideoWhisper CRM registration form on request in Connect.
+
+= 3.8.3 =
+* Load the shared built-in Connect client for email sign-in, registration and support.
+* Use text links in the Connect reminder.
 
 = 3.8.2 =
 * Add optional Connect settings and delayed support reminders. The separately installed VideoWhisper CRM Connection companion provides consented support and trial offers.
