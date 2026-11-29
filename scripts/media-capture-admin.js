@@ -147,6 +147,9 @@
 		frame.vwCaptureContext = context || frame.vwCaptureContext || 'editor';
 
 		frame.on( 'router:render:browse', function( router ) {
+			if ( ! router ) {
+				return;
+			}
 			router.set( {
 				'vw-capture': {
 					text: settings.captureTitle,
@@ -164,8 +167,8 @@
 			}
 		} );
 
-		if ( frame.router && frame.router.mode ) {
-			frame.router.render( frame.router.mode() || 'browse' );
+		if ( frame.router && frame.router.get() ) {
+			frame.router.render();
 		}
 		return frame;
 	}

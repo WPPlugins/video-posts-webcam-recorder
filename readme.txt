@@ -4,18 +4,19 @@ Author: VideoWhisper.com
 Author URI: https://videowhisper.com
 Plugin Name: Webcam Microphone Screen Recorder - Media Capture
 Plugin URI: https://demo.videowhisper.com/webcam-microphone-screen-recorder/
-Donate link: https://site2stream.com/video/
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: screen recorder, video recorder, audio recorder, record video, media capture
 Requires at least: 6.9
 Requires PHP: 8.2
-Tested up to: 7.1
-Stable tag: 3.8.4
+Tested up to: 7.2
+Stable tag: 3.8.5
 
 Record video, audio, photos and screens; review media in one workspace and send it to native content plugins with optional private storage.
 
 == Description ==
+
+Create video, audio, screen recordings, photos and screenshots directly in WordPress. Authors and administrators can preview, record, review and upload browser-captured media to the Media Library, then use it in posts or publish video through Video Share VOD.
 
 = Destination checks before saving =
 
@@ -29,8 +30,6 @@ Before saving explains the selected destination requirements and offers Check de
 
 
 For guest visitors, this plugin sets an essential HttpOnly browser-session cookie on frontend visits to protect recording sessions. Guest recording requires cookies, and recording pages should not be served from a shared cache.
-
-Create video, audio, screen recordings, photos and screenshots directly in WordPress. Authors and administrators can preview, record, review and upload browser-captured media to the Media Library, then use it in posts or publish video through Video Share VOD.
 
 = Benefits = 
 * Webcam, Microphone and Screen Capture: Record webcam video, microphone audio, screen capture with microphone, photos and screenshots in the browser.
@@ -102,13 +101,12 @@ The recorder adapts its camera presentation to landscape or portrait use, suppor
 
 Settings adapt to the selected recorder application. Select **HTML5 Videochat recorder (legacy)** when an existing Videochat workflow requires it.
 
-= Recommended Hosting =
-Although recording does not involve special hosting requirements (except ability to upload the HTML5 recorded files), processing the videos server side with VideoShareVOD or similar plugins requires FFmpeg. 
-[VideoShareVOD FFmpeg Hosting](https://videosharevod.com/hosting/  "VideoShareVOD FFmpeg Hosting") 
+= Server requirements =
+Browser capture needs HTTPS and sufficient WordPress upload limits. Optional server-side video processing through an integration such as Video Share VOD requires FFmpeg.
 
 = Technical Clarifications / Support =
 * [Official Webcam Microphone Screen Recorder Demo](https://demo.videowhisper.com/webcam-microphone-screen-recorder/)
-* [Contact VideoWhisper](https://consult.videowhisper.com/?department=Setup)
+* [WordPress support forum](https://wordpress.org/support/plugin/video-posts-webcam-recorder/)
 
 Note: Previous Flash recorder and functionality was removed as no longer supported by most browsers. Only HTML5 application and implemented features are supported.
 
@@ -172,6 +170,9 @@ Please report security bugs found in the source code of the Webcam Microphone Sc
 
 
 == Changelog ==
+
+= 3.8.5 =
+* Fix an initialization error when opening Capture Media before the Media Library frame is ready.
 
 = 3.8.4 =
 * Load the selected VideoWhisper CRM registration form on request in Connect.
