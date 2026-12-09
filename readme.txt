@@ -10,7 +10,7 @@ Tags: screen recorder, video recorder, audio recorder, record video, media captu
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.2
-Stable tag: 3.8.5
+Stable tag: 3.8.6
 
 Record video, audio, photos and screens; review media in one workspace and send it to native content plugins with optional private storage.
 
@@ -112,7 +112,7 @@ Note: Previous Flash recorder and functionality was removed as no longer support
 
 = Human-readable recorder source and builds =
 
-The bundled app is built from [the public recorder source](https://github.com/videowhisper/Webcam-Microphone-Screen-Recorder/tree/4ff2216f67972573f2a42e0f58b773a18d806ad3). It includes the dependency lock and build tools. From that revision run `npm ci`, `npm run typecheck` and `npm run build`; copy the browser IIFE and stylesheet as documented in `recorder/BUILD.txt`. The package's `recorder/build-manifest.json` records the exact source fingerprint, immutable revision, production transform and asset checksums. The public export contains the independently usable included app and no private extension implementation.
+Build the included app with `npm ci` and `npm run build:wordpress` from [the recorder source](https://github.com/videowhisper/Webcam-Microphone-Screen-Recorder/tree/8c058e45bd3f7412cbe20994f2db9668e4482433). Copy the JavaScript and stylesheet from `packages/recorder-vanilla/dist-wordpress/`. The `recorder/build-manifest.json` records source inputs and asset hashes. WordPress supplies React and the JSX runtime.
 
 = Recorder limits and installed extensions =
 
@@ -170,6 +170,11 @@ Please report security bugs found in the source code of the Webcam Microphone Sc
 
 
 == Changelog ==
+
+= 3.8.6 =
+* Use the shared recorder build with WordPress React and JSX.
+* Save microphone-only WebM recordings as audio based on their media tracks.
+* Verify the quick setup nonce before processing form values and preserve reviewed saves.
 
 = 3.8.5 =
 * Fix an initialization error when opening Capture Media before the Media Library frame is ready.

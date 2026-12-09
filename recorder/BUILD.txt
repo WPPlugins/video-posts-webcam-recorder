@@ -1,13 +1,10 @@
 VideoWhisper browser recorder — GPL-2.0-or-later
 Source: https://github.com/videowhisper/Webcam-Microphone-Screen-Recorder
-The exact immutable revision, source checksums, build toolchain and production
-asset checksums are recorded in build-manifest.json beside this file.
-
-From that exact revision: npm ci; npm run typecheck; npm run test; npm run build.
-Copy only packages/recorder-vanilla/dist/videowhisper-recorder.browser.js and
-videowhisper-recorder.css. Remove only the JavaScript sourceMappingURL line and
-retain one final newline. Do not copy maps, dependencies, private app variants
-or development servers. React/React DOM license notices remain in the binary.
+See build-manifest.json for the source revision, build inputs and output hashes.
+Run npm ci, then npm run build:wordpress.
+Copy the JavaScript and stylesheet from packages/recorder-vanilla/dist-wordpress/.
+Enqueue the browser script after WordPress's wp-element and react-jsx-runtime handles.
+Ship only the two runtime assets and the build and license notices.
 
 This is the Free app: repeatable capture, 300 seconds webcam/audio, 60 seconds
 screen, 100 MiB and one accepted item per capture; stricter host limits apply.

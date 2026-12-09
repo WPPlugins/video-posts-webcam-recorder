@@ -50,3 +50,7 @@ add_filter( 'videowhisper_recorder_app_assets_v1', function( $assets, $context )
 App source, license and reproducible build details: BUILD.txt and
 build-manifest.json in this directory. Extensions own their own distribution;
 private implementations are not included in the directory plugin.
+
+A host with context script_runtime_contract=1 accepts script_runtime=wordpress
+from an installed local provider. The host enqueues wp-element and
+react-jsx-runtime. Older hosts use the provider’s standalone descriptor.

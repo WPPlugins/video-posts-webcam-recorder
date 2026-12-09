@@ -8,16 +8,21 @@ final class App_Assets {
   $base = plugin_dir_url( dirname( __FILE__ ) ) . 'recorder/';
   $folder = dirname( __DIR__ ) . '/recorder/';
   $defaults = array( 'script_url' => $base . 'videowhisper-recorder.browser.js', 'style_url' => $base . 'videowhisper-recorder.css', 'version' => (string) filemtime( $folder . 'videowhisper-recorder.browser.js' ) );
-  $context = array( 'schema' => 1, 'app' => 'web-recorder', 'plugin' => 'video-posts-webcam-recorder', 'config_contract' => 1 );
+  $context = array( 'schema' => 1, 'app' => 'web-recorder', 'plugin' => 'video-posts-webcam-recorder', 'config_contract' => 1, 'script_runtime_contract' => 1 );
   /**
    * Select an installed, self-hosted compatible recorder app. No browser input selects assets.
    *
-   * @param array $assets script_url, style_url and version. Invalid replacements use the bundled app.
+   * @param array $assets script_url, style_url and version. A replacement can opt into script_runtime=wordpress. Invalid replacements use the bundled app.
    * @param array $context Versioned app and owning-plugin identity; never credentials or user data.
    */
   $selected = apply_filters( 'videowhisper_recorder_app_assets_v1', $defaults, $context );
   if ( ! is_array( $selected ) || ! is_string( $selected['version'] ?? null ) || ! preg_match( '/\A[A-Za-z0-9._-]{1,100}\z/', $selected['version'] ) || ! self::local_url( $selected['script_url'] ?? null, $base ) || ! self::local_url( $selected['style_url'] ?? null, $base ) ) { $selected = $defaults; }
-  return array( 'assets' => array_intersect_key( $selected, $defaults ), 'context' => $context );
+  $uses_wordpress = explode( '?', $selected['script_url'], 2 )[0] === $defaults['script_url'] || 'wordpress' === ( $selected['script_runtime'] ?? '' );
+  return array(
+   'assets' => array_intersect_key( $selected, $defaults ),
+   'context' => $context,
+   'script_dependencies' => $uses_wordpress ? array( 'wp-element', 'react-jsx-runtime' ) : array(),
+  );
  }
  private static function local_url( $url, $base ) {
   if ( ! is_string( $url ) || strlen( $url ) > 4096 || str_contains( $url, chr( 0 ) ) ) { return false; }

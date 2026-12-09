@@ -11,14 +11,20 @@ if ( ! defined( 'ABSPATH' ) ) {
  * a remote executable so the plugin remains self-contained.
  */
 trait BrowserRecorder {
+	private static function browser_recorder_guest_proof( $name ) {
+		if ( ! isset( $_COOKIE[ $name ] ) || ! is_string( $_COOKIE[ $name ] ) ) {
+			return '';
+		}
+		return filter_var( wp_unslash( $_COOKIE[ $name ] ), FILTER_VALIDATE_REGEXP, array( 'options' => array( 'regexp' => '/^[a-f0-9]{64}$/D' ) ) ) ?: '';
+	}
+
 	/** Establish an independent, browser-held proof before page output starts. */
 	static function browser_recorder_guest_cookie_init() {
 		if ( is_user_logged_in() || is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
 			return;
 		}
 		$name = 'vwpostsrec_guest_' . COOKIEHASH;
-		$value = isset( $_COOKIE[ $name ] ) && is_string( $_COOKIE[ $name ] ) ? wp_unslash( $_COOKIE[ $name ] ) : '';
-		if ( preg_match( '/^[a-f0-9]{64}$/D', $value ) ) {
+		if ( '' !== self::browser_recorder_guest_proof( $name ) ) {
 			return;
 		}
 		if ( headers_sent() ) {
@@ -38,8 +44,8 @@ trait BrowserRecorder {
 
 	static function browser_recorder_guest_digest() {
 		$name = 'vwpostsrec_guest_' . COOKIEHASH;
-		$proof = isset( $_COOKIE[ $name ] ) && is_string( $_COOKIE[ $name ] ) ? wp_unslash( $_COOKIE[ $name ] ) : '';
-		return preg_match( '/^[a-f0-9]{64}$/D', $proof ) ? hash( 'sha256', $proof ) : '';
+		$proof = self::browser_recorder_guest_proof( $name );
+		return '' !== $proof ? hash( 'sha256', $proof ) : '';
 	}
 
 	static function register_browser_recorder_routes() {
@@ -166,7 +172,7 @@ trait BrowserRecorder {
 		$selection = App_Assets::select();
 		$app = $selection['assets'];
 		wp_enqueue_style( 'vw-browser-recorder', $app['style_url'], array(), $app['version'] );
-		wp_enqueue_script( 'vw-browser-recorder', $app['script_url'], array(), $app['version'], true );
+		wp_enqueue_script( 'vw-browser-recorder', $app['script_url'], $selection['script_dependencies'], $app['version'], true );
 		App_Assets::enqueued( $selection );
 	}
 
@@ -225,10 +231,19 @@ trait BrowserRecorder {
 		$attachment_id = 0;
 		if ( ! empty( $options['mediaLibrary'] ) ) {
 			$filetype = wp_check_filetype( $upload['file'], self::browser_recorder_mimes() );
+			$mime_type = $filetype['type'] ?: ( $file['type'] ?? '' );
+			// Audio and video share the WebM extension. Use the actual track type when WordPress can read it.
+			if ( 'webm' === $filetype['ext'] ) {
+				$webm     = wp_read_video_metadata( $upload['file'] );
+				$detected = $webm['mime_type'] ?? '';
+				if ( in_array( $detected, array( 'audio/webm', 'video/webm' ), true ) ) {
+					$mime_type = $detected;
+				}
+			}
 			$attachment_id = wp_insert_attachment(
 				array(
 					'guid'           => esc_url_raw( $upload['url'] ),
-					'post_mime_type' => sanitize_mime_type( $filetype['type'] ?: ( $file['type'] ?? '' ) ),
+					'post_mime_type' => sanitize_mime_type( $mime_type ),
 					'post_parent'    => $post_id,
 					'post_title'     => sanitize_file_name( pathinfo( $upload['file'], PATHINFO_FILENAME ) ),
 					'post_status'    => 'inherit',

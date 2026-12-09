@@ -43,8 +43,11 @@ final class Creator_Onboarding {
   return $values;
  }
  private static function error() { return new \WP_Error( 'vw_recorder_setup', __( 'Choose a valid setup with at least one capture type, then preview again.', 'video-posts-webcam-recorder' ) ); }
+ private static function request_method() {
+  return isset( $_SERVER['REQUEST_METHOD'] ) && is_string( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
+ }
  private static function authorize( $nonce ) {
-  return current_user_can( 'manage_options' ) && 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) && is_string( $nonce ) && wp_verify_nonce( $nonce, self::NONCE );
+  return current_user_can( 'manage_options' ) && 'POST' === self::request_method() && is_string( $nonce ) && wp_verify_nonce( $nonce, self::NONCE );
  }
  private static function clear_cache() {
   wp_cache_delete( self::OPTION, 'options' );wp_cache_delete( 'alloptions', 'options' );wp_cache_delete( 'notoptions', 'options' );
@@ -110,12 +113,24 @@ final class Creator_Onboarding {
   if ( ! current_user_can( 'manage_options' ) ) { wp_die( esc_html__( 'You are not allowed to manage recorder setup.', 'video-posts-webcam-recorder' ) ); }
   $preview = null; $result = null;
   // This native administrator form uses a capability, a POST nonce, and a signed preview.
-  if ( 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
+  if ( 'POST' === self::request_method() ) {
    $nonce = isset( $_POST['vwpr_setup_nonce'] ) && is_string( $_POST['vwpr_setup_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['vwpr_setup_nonce'] ) ) : '';
-   $action = isset( $_POST['vwpr_setup_action'] ) && is_string( $_POST['vwpr_setup_action'] ) ? sanitize_key( wp_unslash( $_POST['vwpr_setup_action'] ) ) : '';
-   if ( 'preview' === $action ) { $preview = self::preview( isset( $_POST['vwpr_setup'] ) && is_array( $_POST['vwpr_setup'] ) ? wp_unslash( $_POST['vwpr_setup'] ) : null, $nonce ); $result = is_wp_error( $preview ) ? $preview : null; }
-   elseif ( 'save' === $action ) { $result = self::apply( isset( $_POST['vwpr_setup_ticket'] ) && is_string( $_POST['vwpr_setup_ticket'] ) ? wp_unslash( $_POST['vwpr_setup_ticket'] ) : null, $nonce ); }
-   else { $result = self::error(); }
+   if ( ! wp_verify_nonce( $nonce, self::NONCE ) ) {
+    $result = new \WP_Error( 'vw_recorder_setup_permission', __( 'You are not allowed to change recorder setup with this request.', 'video-posts-webcam-recorder' ) );
+   } else {
+    $action = isset( $_POST['vwpr_setup_action'] ) && is_string( $_POST['vwpr_setup_action'] ) ? sanitize_key( wp_unslash( $_POST['vwpr_setup_action'] ) ) : '';
+    if ( 'preview' === $action ) {
+     // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- preview() validates the supported fields and exact values in normalize().
+     $input = isset( $_POST['vwpr_setup'] ) && is_array( $_POST['vwpr_setup'] ) ? wp_unslash( $_POST['vwpr_setup'] ) : null;
+     $preview = self::preview( $input, $nonce );
+     $result = is_wp_error( $preview ) ? $preview : null;
+    } elseif ( 'save' === $action ) {
+     $ticket = isset( $_POST['vwpr_setup_ticket'] ) && is_string( $_POST['vwpr_setup_ticket'] ) ? filter_var( wp_unslash( $_POST['vwpr_setup_ticket'] ), FILTER_VALIDATE_REGEXP, array( 'options' => array( 'regexp' => '/\A[A-Za-z0-9_-]+\.[a-f0-9]{64}\z/' ) ) ) : null;
+     $result = self::apply( $ticket, $nonce );
+    } else {
+     $result = self::error();
+    }
+   }
   }
   $options = \VWvideoPosts::getOptions();
   $form_options = is_array( $preview ) ? array_merge( $options, $preview['values'] ) : $options;
