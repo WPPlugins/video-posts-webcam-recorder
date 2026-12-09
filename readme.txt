@@ -10,7 +10,7 @@ Tags: screen recorder, video recorder, audio recorder, record video, media captu
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.2
-Stable tag: 3.8.6
+Stable tag: 3.8.7
 
 Record video, audio, photos and screens; review media in one workspace and send it to native content plugins with optional private storage.
 
@@ -104,9 +104,8 @@ Settings adapt to the selected recorder application. Select **HTML5 Videochat re
 = Server requirements =
 Browser capture needs HTTPS and sufficient WordPress upload limits. Optional server-side video processing through an integration such as Video Share VOD requires FFmpeg.
 
-= Technical Clarifications / Support =
+= Recorder demo and browser compatibility =
 * [Official Webcam Microphone Screen Recorder Demo](https://demo.videowhisper.com/webcam-microphone-screen-recorder/)
-* [WordPress support forum](https://wordpress.org/support/plugin/video-posts-webcam-recorder/)
 
 Note: Previous Flash recorder and functionality was removed as no longer supported by most browsers. Only HTML5 application and implemented features are supported.
 
@@ -127,14 +126,6 @@ Use Add media, Review and Save in the optional shared creator workspace. Video a
 Private storage requires VIDEOWHISPER_PRIVATE_MEDIA_ROOT to name a readable, writable folder outside every public web root. The plugin rejects known public roots and keeps separate site/creator folders. Hosting must also ensure that no web-server alias exposes that folder. For recorder WebM, configure VIDEOWHISPER_FFMPEG_BINARY and VIDEOWHISPER_FFPROBE_BINARY as trusted local executables. A stream-copy remux supplies duration/seek metadata without transcoding. Missing preparation tools retain the original privately and block handoff until it can be prepared and reviewed.
 
 Creators and authorized staff can preview private drafts using native read/edit permissions; this does not allow staff to claim another creator’s original. Draft review is excluded from playback history. Private delivery supports qualified local progressive media using current native item access on each GET/HEAD or byte-range request. Public samples and posters require their own separate, approved files. Existing public originals are not moved, removed or made private by enabling this feature. Private HLS, CDN/remote delivery, older-source migration and universal browser/codec support are not included. Files already received cannot be recalled.
-
-= Optional VideoWhisper support connection =
-
-Open **Connect** in the plugin settings to register or sign in with an email code. The optional connection can prefill the site and product in support inquiries and open previous conversations.
-
-VideoWhisper CRM is an optional external service for registration and account-linked support. The Connect screen opens without contacting the CRM before connection. Clicking **Load registration form** sends the product identifier to [VideoWhisper CRM](https://consult.videowhisper.com/) to retrieve the configured form. Submitting the form with consent sends the site URL, product identifier, contact name and email, and the answers you enter. Email code confirmation sends the code to the CRM. Optional support diagnostics are shown for review. An administrator can disconnect in Connect to end future status checks. See the [privacy policy](https://www.videowhisper.com/view.php?p=Privacy+Policy) and [terms of use](https://www.videowhisper.com/view.php?p=Terms+of+Use).
-
-VideoWhisper may offer eligible sites time-limited access to separate services or add-ons. The offer shows its availability, duration and what happens at expiry before you accept. The service offer creates no paid subscription and does not install any add-on. The features included in this directory product continue after the offer ends.
 
 == Screenshots ==
 1. Browser recorder: webcam video capture controls
@@ -168,8 +159,20 @@ Private video/audio intake through the optional shared creator workspace is save
 
 Please report security bugs found in the source code of the Webcam Microphone Screen Recorder - Media Capture plugin through the [Patchstack Vulnerability Disclosure  Program](https://patchstack.com/database/vdp/5aa606db-3fe8-41b6-9ade-ce2cc9e1398e). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
 
+= How can I request support quickly from VideoWhisper? =
+
+Open **Connect** in the plugin settings to register or sign in with an email code. The optional connection can prefill the site and product in support inquiries and open previous conversations.
+
+VideoWhisper CRM is an optional external service for registration and account-linked support. The Connect screen opens without contacting the CRM before connection. Clicking **Load registration form** sends the product identifier to [VideoWhisper CRM](https://consult.videowhisper.com/) to retrieve the configured form. Submitting the form with consent sends the site URL, product identifier, contact name and email, and the answers you enter. Email code confirmation sends the code to the CRM. Optional support diagnostics are shown for review. An administrator can disconnect in Connect to end future status checks. See the [privacy policy](https://www.videowhisper.com/view.php?p=Privacy+Policy) and [terms of use](https://www.videowhisper.com/view.php?p=Terms+of+Use).
+
+VideoWhisper may offer eligible sites time-limited access to separate services or add-ons. The offer shows its availability, duration and what happens at expiry before you accept. The service offer creates no paid subscription and does not install any add-on. The features included in this directory product continue after the offer ends.
+
+* [WordPress support forum](https://wordpress.org/support/plugin/video-posts-webcam-recorder/)
 
 == Changelog ==
+
+= 3.8.7 =
+* Move the optional VideoWhisper support connection details to the FAQ.
 
 = 3.8.6 =
 * Use the shared recorder build with WordPress React and JSX.
