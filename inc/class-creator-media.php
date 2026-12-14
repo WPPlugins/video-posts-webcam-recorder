@@ -13,6 +13,7 @@ final class Creator_Media {
 	public static function register() {
 		if ( self::$booted ) { return; } self::$booted = true;
         add_action( 'init', array( __CLASS__, 'approval' ), 99 );
+		add_filter( 'the_content', array( __CLASS__, 'protect_wordpress_description' ), -1 );
         \VideoWhisper\Media\Jobs_V1::register( 'intake', array( __CLASS__, 'work' ) );
 		add_shortcode( 'videowhisper_creator_media', array( __CLASS__, 'render' ) );
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
@@ -422,6 +423,23 @@ final class Creator_Media {
 		return new \WP_Error( 'vw_creator_native_review', __( 'Open the destination editor to review this draft.', 'video-posts-webcam-recorder' ), array( 'status' => 409, 'result' => $result ?: null ) );
 	}
 
+	/** Protect the original description on recorder-created posts while retaining their media. */
+	public static function protect_wordpress_description( $content ) {
+		if ( ! str_contains( $content, '[' ) ) {
+			return $content;
+		}
+		$record = get_post_meta( get_the_ID(), '_vwcm_wordpress_v1', true );
+		$description = $record['context']['description'] ?? null;
+		if ( ! is_string( $description ) || '' === $description ) {
+			return $content;
+		}
+		$prefix = esc_html( $description ) . "\n\n";
+		if ( str_starts_with( $content, $prefix ) ) {
+			return str_replace( '[', '&#91;', $prefix ) . substr( $content, strlen( $prefix ) );
+		}
+		return $content === $description ? str_replace( '[', '&#91;', $content ) : $content;
+	}
+
 	public static function wordpress_create( $attachment_id, $context ) {
 		if ( ! self::wordpress_context( $attachment_id, $context ) ) { return self::error(); }
 		$existing = self::wordpress_resolve( $attachment_id, $context ); if ( null !== $existing ) { return $existing; }
@@ -429,13 +447,14 @@ final class Creator_Media {
 		$media = $source ? self::inspect( $source['path'], basename( $source['path'] ) ) : false;
 		if ( ! $source || ! $root || ! $media || $media['kind'] !== $context['kind'] || $source['marker']['source'] !== $context['source'] || is_multisite() && ! get_site_option( 'upload_space_check_disabled' ) && get_upload_space_available() < filesize( $source['path'] ) ) { return self::error(); }
 		$record = array( 'state' => 'creating', 'context' => $context );
-		$id = wp_insert_post( wp_slash( array( 'post_type' => 'post', 'post_status' => 'draft', 'post_author' => get_current_user_id(), 'post_title' => $context['title'], 'post_content' => $context['description'], 'meta_input' => array( '_vw_creator_media_token' => $context['token'], '_vw_creator_media_attachment' => $attachment_id, '_vwcm_wordpress_v1' => $record ) ) ), true );
+		$description = str_replace( '[', '&#91;', esc_html( $context['description'] ) );
+		$id = wp_insert_post( wp_slash( array( 'post_type' => 'post', 'post_status' => 'draft', 'post_author' => get_current_user_id(), 'post_title' => $context['title'], 'post_content' => $description, 'meta_input' => array( '_vw_creator_media_token' => $context['token'], '_vw_creator_media_attachment' => $attachment_id, '_vwcm_wordpress_v1' => $record ) ) ), true );
 		if ( is_wp_error( $id ) || ! $id ) { return self::error(); }
 		$relative = 'creator-media-wordpress/site-' . get_current_blog_id() . '/owner-' . get_current_user_id() . '/' . $context['token'] . '/media.' . $media['ext']; $path = $root['root'] . '/' . $relative;
 		if ( ! wp_mkdir_p( dirname( $path ) ) || is_file( $path ) || ! copy( $source['path'], $path ) || ! hash_equals( $source['marker']['sha256'], hash_file( 'sha256', $path ) ) ) { return self::wordpress_review( $id, $context ); }
 		$url = trailingslashit( $root['url'] ) . $relative;
 		$body = 'image' === $context['kind'] ? '<img src="' . esc_url( $url ) . '" alt="' . esc_attr( $context['title'] ) . '" />' : '[' . $context['kind'] . ' src="' . esc_url( $url ) . '"]';
-		$updated = wp_update_post( wp_slash( array( 'ID' => $id, 'post_content' => esc_html( $context['description'] ) . "\n\n" . $body ) ), true );
+		$updated = wp_update_post( wp_slash( array( 'ID' => $id, 'post_content' => $description . "\n\n" . $body ) ), true );
 		if ( is_wp_error( $updated ) ) { return self::wordpress_review( $id, $context ); }
 		$record = array_merge( $record, array( 'state' => 'accepted', 'file' => $relative, 'root_id' => hash( 'sha256', $root['root'] ), 'size' => filesize( $path ), 'sha256' => hash_file( 'sha256', $path ) ) );
 		if ( ! update_post_meta( $id, '_vwcm_wordpress_v1', wp_slash( $record ) ) ) { return self::wordpress_review( $id, $context ); }
