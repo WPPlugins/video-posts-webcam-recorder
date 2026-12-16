@@ -10,7 +10,7 @@ Tags: screen recorder, video recorder, audio recorder, record video, media captu
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.2
-Stable tag: 3.8.8
+Stable tag: 3.8.9
 
 Record video, audio, photos and screens; review media in one workspace and send it to native content plugins with optional private storage.
 
@@ -170,6 +170,9 @@ VideoWhisper may offer eligible sites time-limited access to separate services o
 * [WordPress support forum](https://wordpress.org/support/plugin/video-posts-webcam-recorder/)
 
 == Changelog ==
+
+= 3.8.9 =
+* Apply the recording access setting to legacy uploads, preserve existing recordings when filenames repeat, and hand off only successfully saved recordings.
 
 = 3.8.8 =
 * Safely display Recorder descriptions while preserving the generated audio and video players.

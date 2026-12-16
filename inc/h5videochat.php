@@ -394,6 +394,69 @@ trait H5Videochat {
 		return $room;
 	}
 
+	private static function recordingDirectory( string $base, string $room ): string|false {
+		$base = $base && wp_mkdir_p( $base ) ? wp_normalize_path( (string) realpath( $base ) ) : '';
+		return $base ? self::recordingSubdirectory( $base, sanitize_file_name( $room ) ) : false;
+	}
+
+	private static function recordingSubdirectory( string $parent, string $segment ): string|false {
+		if ( '' === $segment || '.' === $segment || '..' === $segment || basename( $segment ) !== $segment || str_contains( $segment, '\\' ) ) {
+			return false;
+		}
+		$directory = $parent . '/' . $segment;
+		return wp_mkdir_p( $directory ) && wp_normalize_path( (string) realpath( $directory ) ) === $directory ? $directory : false;
+	}
+
+	/** Store a native WordPress upload under an exclusively reserved room filename. */
+	private static function appStoreRoomUpload( $file, string $directory, array $allowed ): string|\WP_Error {
+		$filename = is_array( $file ) && is_string( $file['name'] ?? null ) ? sanitize_file_name( $file['name'] ) : '';
+		$ext = strtolower( pathinfo( $filename, PATHINFO_EXTENSION ) );
+		if ( ! $filename || stripos( $filename, '.php' ) !== false || ! in_array( $ext, $allowed, true ) ) {
+			return new \WP_Error( 'vw_recording_invalid_upload', __( 'Invalid file upload.', 'video-posts-webcam-recorder' ) );
+		}
+
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		if ( ! is_string( $file['tmp_name'] ?? null ) || ! is_int( $file['error'] ?? null ) || UPLOAD_ERR_OK !== $file['error'] ) {
+			return new \WP_Error( 'vw_recording_invalid_upload', __( 'Invalid file upload.', 'video-posts-webcam-recorder' ) );
+		}
+		$file['name'] = $filename;
+		$upload = wp_handle_upload( $file, array( 'test_form' => false ) );
+		if ( isset( $upload['error'] ) ) {
+			return new \WP_Error( 'vw_recording_invalid_upload', $upload['error'] );
+		}
+
+		$source = $upload['file'];
+		$stored_name = basename( $source );
+		if ( stripos( $stored_name, '.php' ) !== false || ! in_array( strtolower( pathinfo( $stored_name, PATHINFO_EXTENSION ) ), $allowed, true ) ) {
+			wp_delete_file( $source );
+			return new \WP_Error( 'vw_recording_invalid_upload', __( 'Invalid file upload.', 'video-posts-webcam-recorder' ) );
+		}
+
+		$path = $directory . '/' . wp_unique_filename( $directory, $stored_name );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen,WordPress.PHP.NoSilencedErrors.Discouraged -- A disappearing staged file is reported as an upload failure.
+		$input = @fopen( $source, 'rb' );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen,WordPress.PHP.NoSilencedErrors.Discouraged -- Exclusive creation prevents concurrent writes from replacing a room file.
+		$output = $input ? @fopen( $path, 'xb' ) : false;
+		$complete = false;
+		if ( $output ) {
+			$size = fstat( $input );
+			$copied = stream_copy_to_stream( $input, $output );
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Close the exclusive file before publishing or removing it.
+			$closed = fclose( $output );
+			$complete = $size && $copied === $size['size'] && $closed;
+			if ( ! $complete ) {
+				wp_delete_file( $path );
+			}
+		}
+		if ( $input ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Release the temporary upload stream.
+			fclose( $input );
+		}
+		wp_delete_file( $source );
+
+		return $complete ? $path : new \WP_Error( 'vw_recording_room_storage', __( 'The uploaded file could not be saved.', 'video-posts-webcam-recorder' ) );
+	}
+
 	static function handle_upload( $file, $destination ) {
 		   // ex $_FILE['myfile']
 
@@ -625,6 +688,10 @@ trait H5Videochat {
 				break;
 
 			case 'recorder_upload':
+				if ( ! self::browser_recorder_access_allowed() ) {
+					self::appFail( __( 'Please log in to record.', 'video-posts-webcam-recorder' ) );
+				}
+
 				if ( ! $roomName ) {
 					self::appFail( 'No room for recording.' );
 				}
@@ -639,88 +706,62 @@ trait H5Videochat {
 					$privateUID = 0; // public room
 				}
 
-					$destination = $options['uploadsPath'];
-					if ( ! wp_mkdir_p( $destination ) ) {
-						self::appFail( __( 'Could not create the uploads directory.', 'video-posts-webcam-recorder' ) );
-					}
-
-					$destination .= "/$roomName";
-					if ( ! wp_mkdir_p( $destination ) ) {
-						self::appFail( __( 'Could not create the recording directory.', 'video-posts-webcam-recorder' ) );
-					}
-
-				// $response['_FILES'] = $_FILES;
-
+				$destination = self::recordingDirectory( (string) $options['uploadsPath'], $roomName );
+				if ( ! $destination ) {
+					self::appFail( __( 'Could not create the recording directory.', 'video-posts-webcam-recorder' ) );
+				}
 				$allowed = array( 'mp3', 'ogg', 'opus', 'mp4', 'webm' );
+				$uploads = 0;
+				$filename = '';
+				$filepath = '';
+				foreach ( $_FILES as $file ) {
+					$saved = self::appStoreRoomUpload( $file, $destination, $allowed );
+					if ( is_wp_error( $saved ) ) {
+						$response['warning'] = $saved->get_error_message();
+						continue;
+					}
+					$filepath = $saved;
+					$filename = wp_basename( $filepath );
+					$response['uploadRecLastExt'] = strtolower( pathinfo( $filepath, PATHINFO_EXTENSION ) );
+					$response['uploadRecLastF'] = $filename;
+					$response['uploadRecLast'] = $filepath;
+					++$uploads;
+					$filetype = wp_check_filetype( $filepath );
 
-				$uploads  = 0;
-					$filename = '';
-					$filepath = '';
+					$attachment_args = array(
+						'guid'           => self::path2url( $filepath ),
+						'post_mime_type' => $filetype['type'],
+						'post_title'     => $filename,
+						'post_content'   => '',
+						'post_status'    => 'publish',
+					);
 
-					if ( ! empty( $_FILES ) ) {
-					if ( is_array( $_FILES ) ) {
-						foreach ( $_FILES as $ix => $file ) {
+					if ( $options['mediaLibrary'] ) {
+						$attach_id = wp_insert_attachment( $attachment_args, $filepath );
 
-								$filename = isset( $file['name'] ) ? sanitize_file_name( wp_unslash( $file['name'] ) ) : '';
+						// Make sure that this file is included, as wp_generate_attachment_metadata() depends on it.
+						require_once ABSPATH . 'wp-admin/includes/media.php';
+						require_once ABSPATH . 'wp-admin/includes/image.php';
 
-							$ext                          = strtolower( pathinfo( $filename, PATHINFO_EXTENSION ) );
-							$response['uploadRecLastExt'] = $ext;
-							$response['uploadRecLastF']   = $filename;
-
-							$filename = wp_unique_filename( $destination, $filename );
-							$response['uploadRecLastF'] = $filename;
-							$filepath = $destination . '/' . $filename;
-
-								if ( in_array( $ext, $allowed, true ) ) {
-									if ( ! empty( $file['tmp_name'] ) && file_exists( $file['tmp_name'] ) ) {
-									$errorUp = self::handle_upload( $file, $filepath ); // handle trough wp_handle_upload()
-									if ( $errorUp ) {
-										$response['warning'] = ( $response['warning'] ? $response['warning'] . '; ' : '' ) . 'Error uploading ' . esc_html( $filename . ':' . $errorUp );
-									}
-
-									$response['uploadRecLast'] = $filepath;
-									$uploads++;
-
-									$filetype = wp_check_filetype( $filepath );
-
-									$attachment_args = array(
-										'guid'           => self::path2url( $filepath ),
-										'post_mime_type' => $filetype['type'],
-										'post_title'     => $filename,
-										'post_content'   => '',
-										'post_status'    => 'publish',
-									);
-
-									if ( $options['mediaLibrary'] ) {
-										$attach_id = wp_insert_attachment( $attachment_args, $filepath );
-
-										// Make sure that this file is included, as wp_generate_attachment_metadata() depends on it.
-										require_once ABSPATH . 'wp-admin/includes/media.php';
-										require_once ABSPATH . 'wp-admin/includes/image.php';
-
-										 // Generate the metadata for the attachment, and update the database record.
-											try {
-												$attach_data = wp_generate_attachment_metadata( $attach_id, $filepath );
-												if ( ! empty( $attach_data ) ) {
-													wp_update_attachment_metadata( $attach_id, $attach_data );
-												}
-											} catch (Exception $e) {
-												// Create a basic metadata array with file information
-												$attach_data = array(
-													'file' => wp_basename( $filepath ),
-													'width' => 0,
-													'height' => 0,
-												);
-												wp_update_attachment_metadata( $attach_id, $attach_data );
-											
-											// Add a warning to the response
-											$response['warning'] = ($response['warning'] ?? '') . 'Error processing video metadata. The file may be incompatible or corrupted.';
-										}
-										//end $options['mediaLibrary']
-									}
-								}
+						// Generate the metadata for the attachment, and update the database record.
+						try {
+							$attach_data = wp_generate_attachment_metadata( $attach_id, $filepath );
+							if ( ! empty( $attach_data ) ) {
+								wp_update_attachment_metadata( $attach_id, $attach_data );
 							}
-						}
+						} catch ( \Exception $e ) {
+							// Create a basic metadata array with file information
+							$attach_data = array(
+								'file' => wp_basename( $filepath ),
+								'width' => 0,
+								'height' => 0,
+							);
+							wp_update_attachment_metadata( $attach_id, $attach_data );
+						
+						// Add a warning to the response
+						$response['warning'] = ($response['warning'] ?? '') . 'Error processing video metadata. The file may be incompatible or corrupted.';
+					}
+					//end $options['mediaLibrary']
 					}
 				}
 
@@ -730,7 +771,7 @@ trait H5Videochat {
 					$response['warning'] = 'Recording upload failed!';
 				}
 
-				if ( $mode == 'video' ) {
+				if ( $filepath && 'video' === $mode ) {
 					if ( $options['videosharevod'] ) {
 						if ( class_exists( 'VWvideoShare' ) ) {
 
