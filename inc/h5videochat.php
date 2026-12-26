@@ -6,6 +6,37 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 trait H5Videochat {
+	// Use only the paired WordPress build. Ignore files left behind by older versions.
+	private static function enqueue_legacy_recorder( $handle ) {
+		$root     = dirname( __DIR__ ) . '/';
+		$url      = dirname( plugin_dir_url( __FILE__ ) ) . '/';
+		$file     = $root . 'static/legacy-asset-manifest.json';
+		$manifest = is_readable( $file ) ? wp_json_file_decode( $file, array( 'associative' => true ) ) : null;
+		if ( 'classic-iife' !== ( $manifest['format'] ?? '' ) || ! is_array( $manifest['files'] ?? null ) ) {
+			return false;
+		}
+
+		$entries = array();
+		foreach ( $manifest['files'] as $relative => $digest ) {
+			if ( ! preg_match( '~\Astatic/(css|js)/main\.[A-Za-z0-9_-]+\.chunk\.\1\z~', $relative, $match ) ) {
+				continue;
+			}
+			$type = $match[1];
+			if ( isset( $entries[ $type ] ) || ! is_string( $digest ) || ! preg_match( '/^[a-f0-9]{64}$/D', $digest )
+				|| ! is_readable( $root . $relative ) || ! hash_equals( $digest, hash_file( 'sha256', $root . $relative ) ) ) {
+				return false;
+			}
+			$entries[ $type ] = $relative;
+		}
+		if ( empty( $entries['js'] ) || empty( $entries['css'] ) ) {
+			return false;
+		}
+
+		wp_enqueue_style( $handle, $url . $entries['css'], array(), null );
+		wp_enqueue_script( $handle, $url . $entries['js'], array( 'react', 'react-dom', 'wp-element' ), null, true );
+		return true;
+	}
+
 
 	static function inList( $keys, $data ) {
 		if ( ! $keys ) {
@@ -182,38 +213,8 @@ trait H5Videochat {
 		// wp_enqueue_style( 'semantic-app', '//cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css');
 		wp_enqueue_script( 'fomantic-ui', dirname( plugin_dir_url( __FILE__ ) ) . '/scripts/semantic/semantic.min.js', array( 'jquery' ), (string) filemtime( dirname( __DIR__ ) . '/scripts/semantic/semantic.min.js' ), true );
 
-		$k = 0;
-
-		$CSSfiles = scandir( dirname( dirname( __FILE__ ) ) . '/static/css/' );
-		foreach ( $CSSfiles as $filename ) {
-			if ( preg_match( '/\.css$/', $filename ) ) {
-				wp_enqueue_style( 'vw-posts-recorder-app' . ++$k, dirname( plugin_dir_url( __FILE__ ) ) . '/static/css/' . $filename, array(), (string) filemtime( dirname( __DIR__ ) . '/static/css/' . $filename ) );
-			}
-		}
-
-			$countMain = 0;
-		$countRuntime  = 0;
-		$JSfiles       = scandir( dirname( dirname( __FILE__ ) ) . '/static/js/' );
-		foreach ( $JSfiles as $filename ) {
-			if ( preg_match( '/\.js$/', $filename ) ) {
-				wp_enqueue_script( 'vw-posts-recorder-app' . ++$k, dirname( plugin_dir_url( __FILE__ ) ) . '/static/js/' . $filename, array(), (string) filemtime( dirname( __DIR__ ) . '/static/js/' . $filename ), true );
-
-				if ( ! strstr( $filename, 'LICENSE.txt' ) ) {
-					if ( substr( $filename, 0, 5 ) == 'main.' ) {
-						$countMain++;
-					}
-				}
-				if ( ! strstr( $filename, 'LICENSE.txt' ) ) {
-					if ( substr( $filename, 0, 7 ) == 'runtime' ) {
-						$countRuntime++;
-					}
-				}
-			}
-		}
-
-		$warningHtml = '';
-		if ( $countMain > 1 || $countRuntime > 1 ) {
-			$warningHtml = '<div class="ui segment red">Warning: Possible duplicate JS files in application folder! Only latest versions should be deployed.</div>';
+		if ( ! self::enqueue_legacy_recorder( 'vw-posts-recorder-app' ) ) {
+			return esc_html__( 'The recorder files are missing or incomplete. Please reinstall the plugin.', 'video-posts-webcam-recorder' );
 		}
 
 		/*
@@ -224,11 +225,18 @@ trait H5Videochat {
 
 		$cssCode = html_entity_decode( stripslashes( $options['appCSS'] ) );
 
-		$htmlCode  = $warningHtml;
+		$htmlCode  = '';
 		$htmlCode .= '<!--VideoWhisper.com - HTML5 Videochat web app - uid:' . (int) $userID . ' u:' . esc_html( $username ) . '-->' . "\n";
 		$htmlCode .= '<noscript>You need to enable JavaScript to run this app. For more details see <a href="https://paidvideochat.com/html5-videochat/">HTML5 Videochat</a> or <a href="https://videowhisper.com/">contact HTML5 Videochat developers</a>.</noscript>' . "\n";
-		$htmlCode .= '<div id="' . esc_attr( $appContainerId ) . '"><div id="' . esc_attr( $appRootId ) . '"></div></div>' . "\n";
-		$htmlCode .= '<script>' . $dataCode . '</script>' . "\n";
+		$htmlCode .= '<div class="vw-recorder-consent" id="' . esc_attr( $appRootId . '_notice' ) . '"><p>' .
+			esc_html__( 'Opening the legacy recorder lets VideoWhisper check the app license. Your browser shares the site origin, app version and IP address with videowhisper.com, videowhispers.com and ateom.com.', 'video-posts-webcam-recorder' ) .
+			'</p><button type="button" class="button" id="' . esc_attr( $appRootId . '_open' ) . '">' .
+			esc_html__( 'Open legacy recorder', 'video-posts-webcam-recorder' ) . '</button></div>';
+		$htmlCode .= '<script>document.getElementById(' . wp_json_encode( $appRootId . '_open' ) . ').addEventListener("click",function(){' .
+			'var box=document.getElementById(' . wp_json_encode( $appContainerId ) . ');box.hidden=false;this.parentElement.hidden=true;' .
+			$dataCode . '},{once:true});</script>';
+		$htmlCode .= '<div hidden id="' . esc_attr( $appContainerId ) . '"><div id="' . esc_attr( $appRootId ) . '"></div></div>' . "\n";
+		
 		$htmlCode .= '<style>' . "\n";
 		$htmlCode .= '#' . esc_attr( $appContainerId ) . "\n{\ndisplay: block;\nmin-height: 50px;\nheight: inherit;\nbackground-color: #eee;\nposition: relative;\nz-index: 102 !important;\n}\n";
 		$htmlCode .= '#' . esc_attr( $appRootId ) . "\n{\ndisplay: block;\nwidth: 100%;\nheight: 100%;\nposition: absolute;\nz-index: 102 !important;\n}\n";

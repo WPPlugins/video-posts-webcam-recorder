@@ -10,7 +10,7 @@ Tags: screen recorder, video recorder, audio recorder, record video, media captu
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.2
-Stable tag: 3.8.12
+Stable tag: 3.8.13
 
 Record video, audio, photos and screens; review media in one workspace and send it to native content plugins with optional private storage.
 
@@ -127,6 +127,10 @@ Private storage requires VIDEOWHISPER_PRIVATE_MEDIA_ROOT to name a readable, wri
 
 Creators and authorized staff can preview private drafts using native read/edit permissions; this does not allow staff to claim another creator’s original. Draft review is excluded from playback history. Private delivery supports qualified local progressive media using current native item access on each GET/HEAD or byte-range request. Public samples and posters require their own separate, approved files. Existing public originals are not moved, removed or made private by enabling this feature. Private HLS, CDN/remote delivery, older-source migration and universal browser/codec support are not included. Files already received cannot be recalled.
 
+= Legacy HTML5 recorder source =
+
+The optional legacy recorder loads React from WordPress. Selecting Open legacy recorder contacts videowhisper.com, videowhispers.com and ateom.com to check the application license. These requests include the site origin, product, platform and version, plus normal browser request metadata such as IP address. The license parameters omit the page path, query and fragment. [Privacy](https://www.videowhisper.com/view.php?p=Privacy+Policy) and [terms](https://www.videowhisper.com/view.php?p=Terms+of+Use). See static/BUILD.txt for the pinned [source](https://github.com/videowhisper/Cam-Recorder-HTML5-Video-Audio/tree/e9365018ad064531e83fa9da546d8d337247bfb9/source), build adapter and reproduction steps. The default browser recorder is unchanged.
+
 == Screenshots ==
 1. Browser recorder: webcam video capture controls
 2. HTML5 Videochat recorder: video recording
@@ -177,6 +181,9 @@ VideoWhisper may offer eligible sites time-limited access to separate services o
 * [WordPress support forum](https://wordpress.org/support/plugin/video-posts-webcam-recorder/)
 
 == Changelog ==
+
+= 3.8.13 =
+* Load the legacy HTML5 recorder with WordPress React and Axios 1.22.0. Ask before starting the external license check, limit its URL to the site origin, check the bundled assets before loading and ignore obsolete scripts left by upgrades.
 
 = 3.8.12 =
 * Choose the eligible streaming account before accepting an optional trial bonus when the provider offers several accounts for this site.

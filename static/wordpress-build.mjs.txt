@@ -1,0 +1,33 @@
+// Copy to the root of the pinned recorder source directory. Build with node wordpress-build.mjs.
+import { build } from 'vite';
+import { execFileSync } from 'node:child_process';
+import original from './vite.config.mjs';
+
+const config = original({ command: 'build', mode: 'production' });
+const rollup = config.build.rollupOptions;
+rollup.external = ['react', 'react-dom'];
+rollup.output.globals = { react: 'React', 'react-dom': 'ReactDOM' };
+config.configFile = false;
+config.plugins.unshift({
+  name: 'wordpress-chat-root',
+  enforce: 'pre',
+  transform(source, id) {
+    // License checks need the site's origin, never a private path, query or fragment.
+    if (id.endsWith('/src/containers/App.js')) {
+      const current = 'escape(window.location.href)';
+      if (source.split(current).length !== 3) throw Error('Review the upstream mode check.');
+      return source.replaceAll(current, "encodeURIComponent(window.location.origin + '/')");
+    }
+    if (id !== rollup.input) return;
+    const mount = 'ReactDOM.render(element, instance.rootElement);';
+    if (source.split(mount).length !== 2) throw Error('Review the upstream mount before building.');
+    return source.replace(mount, `
+        if (window.wp.element.createRoot) {
+            window.wp.element.createRoot(instance.rootElement).render(element);
+        } else {
+            ReactDOM.render(element, instance.rootElement);
+        }`);
+  },
+});
+await build(config);
+execFileSync(process.execPath, ['scripts/build-artifacts.cjs'], {stdio:'inherit'});

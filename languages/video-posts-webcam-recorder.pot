@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2.
 msgid ""
 msgstr ""
-"Project-Id-Version: Webcam Microphone Screen Recorder - Media Capture 3.8.12\n"
+"Project-Id-Version: Webcam Microphone Screen Recorder - Media Capture 3.8.13\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/video-posts-webcam-recorder\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T11:37:05+00:00\n"
+"POT-Creation-Date: 2026-12-26T12:54:11+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: video-posts-webcam-recorder\n"
@@ -74,7 +74,7 @@ msgstr ""
 
 #: inc/browser-recorder.php:197
 #: inc/browser-recorder.php:291
-#: inc/h5videochat.php:574
+#: inc/h5videochat.php:582
 msgid "The recording session has expired. Reload the page and try again."
 msgstr ""
 
@@ -108,7 +108,7 @@ msgid "Browser-reported information is not available."
 msgstr ""
 
 #: inc/browser-recorder.php:369
-#: inc/h5videochat.php:692
+#: inc/h5videochat.php:700
 msgid "Please log in to record."
 msgstr ""
 
@@ -1624,38 +1624,50 @@ msgstr ""
 msgid "Available once a minute for 15 minutes."
 msgstr ""
 
-#: inc/h5videochat.php:321
+#: inc/h5videochat.php:217
+msgid "The recorder files are missing or incomplete. Please reinstall the plugin."
+msgstr ""
+
+#: inc/h5videochat.php:232
+msgid "Opening the legacy recorder lets VideoWhisper check the app license. Your browser shares the site origin, app version and IP address with videowhisper.com, videowhispers.com and ateom.com."
+msgstr ""
+
+#: inc/h5videochat.php:234
+msgid "Open legacy recorder"
+msgstr ""
+
+#: inc/h5videochat.php:329
 msgid "Record"
 msgstr ""
 
-#: inc/h5videochat.php:322
+#: inc/h5videochat.php:330
 msgid "Send"
 msgstr ""
 
-#: inc/h5videochat.php:390
+#: inc/h5videochat.php:398
 msgid "Exit"
 msgstr ""
 
-#: inc/h5videochat.php:415
-#: inc/h5videochat.php:420
-#: inc/h5videochat.php:432
+#: inc/h5videochat.php:423
+#: inc/h5videochat.php:428
+#: inc/h5videochat.php:440
 msgid "Invalid file upload."
 msgstr ""
 
-#: inc/h5videochat.php:457
+#: inc/h5videochat.php:465
 msgid "The uploaded file could not be saved."
 msgstr ""
 
-#: inc/h5videochat.php:477
+#: inc/h5videochat.php:485
 msgid "Could not move the uploaded file."
 msgstr ""
 
-#: inc/h5videochat.php:513
+#: inc/h5videochat.php:521
 #: videoposts.php:169
 msgid "Invalid request."
 msgstr ""
 
-#: inc/h5videochat.php:711
+#: inc/h5videochat.php:719
 msgid "Could not create the recording directory."
 msgstr ""
 

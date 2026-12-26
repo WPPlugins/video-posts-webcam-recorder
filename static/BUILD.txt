@@ -1,0 +1,18 @@
+Legacy HTML5 recorder for WordPress
+
+The default browser recorder is separate. This adapter uses WordPress React
+and React DOM. Use Node 22.12 or newer and npm. From this static directory run
+
+STATIC="$PWD"
+WORK=$(mktemp -d)
+git clone https://github.com/videowhisper/Cam-Recorder-HTML5-Video-Audio.git "$WORK/client"
+cd "$WORK/client/source"
+git checkout --detach e9365018ad064531e83fa9da546d8d337247bfb9
+cp "$STATIC/wordpress-build.mjs.txt" wordpress-build.mjs
+npm ci --ignore-scripts
+node wordpress-build.mjs
+npm test
+
+Compare build/asset-manifest.json with static/legacy-asset-manifest.json.
+Ship only the listed files and matching notices with the new manifest.
+Check the legacy recording controls, member uploads and guest restrictions.
