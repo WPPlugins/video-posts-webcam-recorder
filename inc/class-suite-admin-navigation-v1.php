@@ -32,9 +32,9 @@ final class Suite_Admin_Navigation_V1 {
    $links['integrations'] = array( 'admin.php?page=rate-star-review#vw-suite-help', __( 'Listing integrations', 'video-posts-webcam-recorder' ), '\VWrateStarReview' );
   }
   if ( self::workflow() && in_array( $kind, array( 'paid-membership', 'video-share-vod', 'recorder' ), true ) ) {
-   $links['approval'] = array( 'options-general.php?page=vw-media-workflow&section=approval', __( 'Publishing approval', 'video-posts-webcam-recorder' ), null );
-   $links['jobs'] = array( 'options-general.php?page=vw-media-workflow&section=jobs', __( 'Preparation jobs', 'video-posts-webcam-recorder' ), null );
-   $links['privacy'] = array( 'options-general.php?page=vw-media-workflow&section=privacy', __( 'Privacy and retention', 'video-posts-webcam-recorder' ), null );
+   $links['approval'] = array( 'admin.php?page=vw-media-workflow&section=approval', __( 'Publishing approval', 'video-posts-webcam-recorder' ), null );
+   $links['jobs'] = array( 'admin.php?page=vw-media-workflow&section=jobs', __( 'Preparation jobs', 'video-posts-webcam-recorder' ), null );
+   $links['privacy'] = array( 'admin.php?page=vw-media-workflow&section=privacy', __( 'Privacy and retention', 'video-posts-webcam-recorder' ), null );
   }
   if ( self::pro() && in_array( $kind, array( 'paid-membership', 'video-share-vod', 'recorder', 'inline-recorder' ), true ) ) { $links['media-pro'] = array( 'options-general.php?page=videowhisper-media-pro', 'Media Pro', null ); }
   return array_filter( $links, static function( $link ) { return null === $link[2] || class_exists( $link[2] ); } );
@@ -115,7 +115,7 @@ final class Suite_Admin_Navigation_V1 {
   if ( self::pro() && class_exists( \VW_Updater::class ) ) { echo '<li><a href="' . esc_url( admin_url( 'index.php?page=vw-updater' ) ) . '">' . esc_html__( 'VW Updates: downloads and account connection', 'video-posts-webcam-recorder' ) . '</a></li>'; }
   if ( self::pro() ) { echo '<li><a href="' . esc_url( admin_url( 'options-general.php?page=videowhisper-media-pro' ) ) . '">Media Pro</a></li>'; }
   if ( self::workflow() ) {
-   foreach ( array( 'approval' => __( 'Publishing approval', 'video-posts-webcam-recorder' ), 'jobs' => __( 'Preparation jobs', 'video-posts-webcam-recorder' ), 'privacy' => __( 'Privacy and retention', 'video-posts-webcam-recorder' ) ) as $section => $label ) { echo '<li><a href="' . esc_url( admin_url( 'options-general.php?page=vw-media-workflow&section=' . $section ) ) . '">' . esc_html( $label ) . '</a></li>'; }
+   foreach ( array( 'approval' => __( 'Publishing approval', 'video-posts-webcam-recorder' ), 'jobs' => __( 'Preparation jobs', 'video-posts-webcam-recorder' ), 'privacy' => __( 'Privacy and retention', 'video-posts-webcam-recorder' ) ) as $section => $label ) { echo '<li><a href="' . esc_url( admin_url( 'admin.php?page=vw-media-workflow&section=' . $section ) ) . '">' . esc_html( $label ) . '</a></li>'; }
   }
   echo '<li><a href="' . esc_url( admin_url( 'site-health.php' ) ) . '">' . esc_html__( 'Hosting and site health', 'video-posts-webcam-recorder' ) . '</a></li></ul></aside>';
  }
